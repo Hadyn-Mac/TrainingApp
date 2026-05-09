@@ -25,11 +25,7 @@ export default function CreateAccountPage() {
       setStatus('Account created! Check your email to confirm.');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Registration failed';
-      if (message.toLowerCase().includes('already registered') || message.toLowerCase().includes('already exists')) {
-        setStatus('An account with this email already exists.');
-      } else {
-        setStatus(message);
-      }
+      setStatus(message);
     } finally {
       setLoading(false);
     }
