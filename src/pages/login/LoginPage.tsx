@@ -28,7 +28,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark">
+    <div
+      className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+      style={{ backgroundColor: 'var(--app-bg)' }}
+    >
       <Card className="p-3" style={{ minWidth: 360 }}>
         <Card.Body>
           <h3 className="mb-3">Sign in</h3>
@@ -54,20 +57,20 @@ export default function LoginPage() {
               />
             </Form.Group>
             <div className="d-flex justify-content-center align-items-center gap-3">
-                <Button variant="primary" type="submit" disabled={loading}>
-                    {loading ? <><Spinner animation="border" size="sm" /> Signing in...</> : 'Sign in'}
-                </Button>
-                <Button variant="link" onClick={() => { setEmail(''); setPassword(''); }}>
-                    Clear
-                </Button>
+              <Button variant="primary" type="submit" disabled={loading}>
+                {loading ? <><Spinner animation="border" size="sm" /> Signing in...</> : 'Sign in'}
+              </Button>
+              <Button variant="link" onClick={() => { setEmail(''); setPassword(''); }}>
+                Clear
+              </Button>
             </div>
-            <div className="mt-3">
+            <div className="mt-3 text-center">
               <Button variant="link" onClick={() => navigate('/login/create')}>
                 Create an account
               </Button>
             </div>
           </Form>
-          {status && <div className="mt-3 text-danger">{status}</div>}
+          {status && <div className="mt-3 text-center text-danger">{status}</div>}
         </Card.Body>
       </Card>
     </div>

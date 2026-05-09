@@ -32,7 +32,10 @@ export default function CreateAccountPage() {
   }
 
   return (
-    <div className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark">
+    <div
+      className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+      style={{ backgroundColor: 'var(--app-bg)' }}
+    >
       <Card className="p-3" style={{ minWidth: 360 }}>
         <Card.Body>
           <h3 className="mb-3">Create account</h3>
