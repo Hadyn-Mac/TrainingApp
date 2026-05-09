@@ -3,22 +3,23 @@ import LoginPage from './pages/login/LoginPage';
 import CreateAccountPage from './pages/login/CreateAccountPage';
 import HomePage from './pages/home/HomePage';
 import MainLayout from './layout/MainLayout';
+import AdminWorkoutPage from './pages/admin/AdminWorkoutPage';
 import { useAuth } from './hooks/useAuth';
 
 export default function App() {
-  const { user } = useAuth();
+  const { user, role, loading } = useAuth();
+
+  if (loading) return <div style={{ backgroundColor: 'var(--app-bg)', minHeight: '100vh' }} />;
 
   return (
     <BrowserRouter>
       <Routes>
-        {/* Login routes - no layout */}
         <Route path="/login" element={!user ? <LoginPage /> : <Navigate to="/" />} />
         <Route path="/login/create" element={!user ? <CreateAccountPage /> : <Navigate to="/" />} />
 
-        {/* Protected routes - with layout */}
         <Route element={user ? <MainLayout /> : <Navigate to="/login" />}>
           <Route path="/" element={<HomePage />} />
-          {/* add more pages here and they all get the navbar automatically */}
+          <Route path="/admin/workout" element={role === 'sysadmin' ? <AdminWorkoutPage /> : <Navigate to="/" />} />
         </Route>
       </Routes>
     </BrowserRouter>

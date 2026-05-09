@@ -6,7 +6,7 @@
   --app-border-input: #444444;
   --app-text-primary: #e0e0e0;
   --app-text-secondary: #aaaaaa;
-  --app-text-muted: #666666;
+  --app-text-muted: #999999;
   --app-accent: #6abf00;
   --app-accent-hover: #7fd900;
   --app-accent-disabled: #3d6e00;
@@ -100,4 +100,93 @@ body {
 
 .card-body p {
   color: var(--app-text-secondary);
+}
+
+.card-header p {
+  color: var(--app-text-secondary) !important;
+}
+
+.card-header .small, .card-header small {
+  color: var(--app-text-secondary) !important;
+}
+
+.table {
+  color: var(--app-text-primary) !important;
+}
+
+.table thead th {
+  color: var(--app-text-primary) !important;
+  border-color: var(--app-border) !important;
+  background-color: var(--app-surface-raised) !important;
+}
+
+.table tbody tr {
+  border-color: var(--app-border) !important;
+}
+
+.table tbody tr td {
+  color: var(--app-text-primary) !important;
+  border-color: var(--app-border) !important;
+  background-color: var(--app-surface) !important;
+}
+
+.table tbody tr:hover td {
+  background-color: var(--app-surface-raised) !important;
+}
+
+.table-striped tbody tr:nth-of-type(odd) td {
+  background-color: var(--app-surface-raised) !important;
+}
+
+.table-bordered {
+  border: 1px solid var(--app-border) !important;
+}
+
+.modal-content {
+  background-color: var(--app-surface) !important;
+  border-color: var(--app-border) !important;
+}
+
+.modal-header {
+  border-color: var(--app-border) !important;
+}
+
+.modal-footer {
+  border-color: var(--app-border) !important;
+}
+
+.modal-title {
+  color: var(--app-text-primary) !important;
+}
+
+.modal-body {
+  color: var(--app-text-secondary) !important;
+}
+
+.toast {
+  background-color: var(--app-surface-raised) !important;
+  border-color: var(--app-border) !important;
+}
+
+.toast-header {
+  background-color: var(--app-surface-raised) !important;
+  color: var(--app-text-primary) !important;
+  border-color: var(--app-border) !important;
+}
+
+.navbar-brand {
+  color: var(--app-text-primary) !important;
+}
+
+.nav-link {
+  color: var(--app-text-secondary) !important;
+}
+
+.nav-link:hover {
+  color: var(--app-text-primary) !important;
+}
+
+.nav-link.active, .navbar-brand.active {
+  color: var(--app-accent) !important;
+  font-weight: 500;
 }

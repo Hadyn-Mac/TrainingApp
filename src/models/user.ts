@@ -4,3 +4,10 @@ export interface CurrentUser {
   firstName?: string;
   lastName?: string;
 }
+
+export type UserRole = 'user' | 'sysadmin';
+
+export interface Profile {
+  id: string;
+  role: UserRole;
+}

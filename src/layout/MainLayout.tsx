@@ -1,12 +1,15 @@
-import { Outlet } from 'react-router-dom';
-import { Navbar, Button } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate, NavLink } from 'react-router-dom';
+import { Navbar, Button, Nav} from 'react-bootstrap';
 import { logoutUser } from '../api/auth';
 import { useAuth } from '../hooks/useAuth';
+import AppToast from '../components/common/AppToast';
+import { useToast } from '../hooks/useToast';
+import { ToastContext } from '../context/ToastContext';
 
-export default function Layout() {
+export default function MainLayout() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
+  const { toastMessage, toastType, showToast, clearToast } = useToast();
 
   async function handleLogout() {
     await logoutUser();
@@ -14,17 +17,25 @@ export default function Layout() {
   }
 
   return (
-    <>
-      <Navbar variant="dark" className="px-3 text-light">
-        <Navbar.Brand href="/">MyApp</Navbar.Brand>
-        <div className="ms-auto d-flex align-items-center gap-3">
-          <span className="text-white-50">{user?.email}</span>
-          <Button variant="primary" size="sm" onClick={handleLogout}>
+    <ToastContext.Provider value={{ showToast }}>
+      <Navbar className="px-4 py-2">
+        <NavLink to="/" className="navbar-brand">MyApp</NavLink>
+        <Nav className="me-auto">
+          {role === 'sysadmin' && (
+            <NavLink to="/admin/workout" className="nav-link">
+              Manage Workouts
+            </NavLink>
+          )}
+        </Nav>
+        <div className="d-flex align-items-center gap-3">
+          <span className="text-secondary">{user?.email}</span>
+          <Button variant="outline-light" size="sm" onClick={handleLogout}>
             Sign out
           </Button>
         </div>
       </Navbar>
       <Outlet />
-    </>
+      <AppToast message={toastMessage} type={toastType} onClose={clearToast} />
+    </ToastContext.Provider>
   );
 }
