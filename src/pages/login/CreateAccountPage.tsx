@@ -1,0 +1,100 @@
+import { useState, useRef } from 'react';
+import type { FormEvent } from 'react';
+import { Form, Button, Card, Spinner } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
+import { registerUser } from '../../api/auth';
+import { validateForm } from '../../hooks/useValidation';
+
+export default function CreateAccountPage() {
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const navigate = useNavigate();
+
+  async function handleRegister(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!validateForm(formRef)) return;
+    setLoading(true);
+    setStatus(null);
+    try {
+      await registerUser({ firstName, lastName, email, password });
+      setStatus('Account created! Check your email to confirm.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Registration failed';
+      if (message.toLowerCase().includes('already registered') || message.toLowerCase().includes('already exists')) {
+        setStatus('An account with this email already exists.');
+      } else {
+        setStatus(message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark">
+      <Card className="p-3" style={{ minWidth: 360 }}>
+        <Card.Body>
+          <h3 className="mb-3">Create account</h3>
+          <Form ref={formRef} onSubmit={handleRegister}>
+            <Form.Group className="mb-2">
+              <Form.Label>First name</Form.Label>
+              <Form.Control
+                className="Required"
+                placeholder="First name"
+                value={firstName}
+                onChange={e => setFirstName(e.target.value)}
+              />
+            </Form.Group>
+            <Form.Group className="mb-2">
+              <Form.Label>Last name</Form.Label>
+              <Form.Control
+                className="Required"
+                placeholder="Last name"
+                value={lastName}
+                onChange={e => setLastName(e.target.value)}
+              />
+            </Form.Group>
+            <Form.Group className="mb-2">
+              <Form.Label>Email</Form.Label>
+              <Form.Control
+                className="Required"
+                type="email"
+                placeholder="Email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Password</Form.Label>
+              <Form.Control
+                className="Required"
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+              />
+            </Form.Group>
+            <div className="d-flex justify-content-center align-items-center gap-3">
+              <Button variant="primary" type="submit" disabled={loading}>
+                {loading ? <><Spinner animation="border" size="sm" /> Creating...</> : 'Create account'}
+              </Button>
+              <Button variant="link" onClick={() => navigate('/login')}>
+                Back to sign in
+              </Button>
+            </div>
+          </Form>
+          {status && (
+            <div className={`mt-3 text-center ${status.includes('created') ? 'text-success' : 'text-danger'}`}>
+              {status}
+            </div>
+          )}
+        </Card.Body>
+      </Card>
+    </div>
+  );
+}
