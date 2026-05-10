@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Form, Button, Card, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { registerUser } from '../../api/auth';
-import { validateForm } from '../../hooks/useValidation';
+import { validateForm, clearFieldError } from '../../hooks/useValidation';
 
 export default function CreateAccountPage() {
   const [firstName, setFirstName] = useState('');
@@ -46,7 +46,10 @@ export default function CreateAccountPage() {
                 className="Required"
                 placeholder="First name"
                 value={firstName}
-                onChange={e => setFirstName(e.target.value)}
+                onChange={e => {
+                  setFirstName(e.target.value);
+                  clearFieldError(e);
+                }}
               />
             </Form.Group>
             <Form.Group className="mb-2">
@@ -55,7 +58,10 @@ export default function CreateAccountPage() {
                 className="Required"
                 placeholder="Last name"
                 value={lastName}
-                onChange={e => setLastName(e.target.value)}
+                onChange={e => {
+                  setLastName(e.target.value);
+                  clearFieldError(e);
+                }}
               />
             </Form.Group>
             <Form.Group className="mb-2">
@@ -65,7 +71,10 @@ export default function CreateAccountPage() {
                 type="email"
                 placeholder="Email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={e => {
+                  setEmail(e.target.value);
+                  clearFieldError(e);
+                }}
               />
             </Form.Group>
             <Form.Group className="mb-3">
@@ -75,7 +84,10 @@ export default function CreateAccountPage() {
                 type="password"
                 placeholder="Password"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={e => {
+                  setPassword(e.target.value);
+                  clearFieldError(e);
+                }}
               />
             </Form.Group>
             <div className="d-flex justify-content-center align-items-center gap-3">

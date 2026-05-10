@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Form, Button, Card, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { loginUser } from '../../api/auth';
-import { validateForm } from '../../hooks/useValidation';
+import { validateForm, clearFieldError } from '../../hooks/useValidation';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -43,7 +43,10 @@ export default function LoginPage() {
                 type="email"
                 placeholder="Email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={e => {
+                  setEmail(e.target.value);
+                  clearFieldError(e);
+                }}
               />
             </Form.Group>
             <Form.Group className="mb-3">
@@ -53,7 +56,10 @@ export default function LoginPage() {
                 type="password"
                 placeholder="Password"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={e => {
+                  setPassword(e.target.value);
+                  clearFieldError(e);
+                }}
               />
             </Form.Group>
             <div className="d-flex justify-content-center align-items-center gap-3">

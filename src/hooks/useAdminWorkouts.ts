@@ -13,6 +13,9 @@ export function useAdminWorkouts({ showToast }: UseAdminWorkoutsProps) {
   const [newWorkoutTypeText, setNewWorkoutTypeText] = useState('');
   const [editWorkoutTypeText, setEditWorkoutTypeText] = useState('');
   const [editingType, setEditingType] = useState<CodesWorkoutTypeDto | null>(null);
+  const [editingWorkout, setEditingWorkout] = useState<CodesWorkoutDto | null>(null);
+  const [newWorkoutText, setNewWorkoutText] = useState('');
+  const [editWorkoutText, setEditWorkoutText] = useState('');
   useEffect(() => {
     workoutApi.getWorkoutTypes().then(setWorkoutTypes);
   }, []); 
@@ -68,7 +71,47 @@ export function useAdminWorkouts({ showToast }: UseAdminWorkoutsProps) {
     }
   }
   //workout type crud end
+  //workout crud start
+  async function addNewWorkout() {
+    if(!newWorkoutText.trim()) return; //check is not whitespace
+    if(selectedTypeCode === null) return;
+    try{
+        await workoutApi.createWorkout(selectedTypeCode as number,newWorkoutText); //add to db
+        setNewWorkoutText(''); //set back to blank
+        workoutApi.getWorkoutsByType(selectedTypeCode).then(setWorkouts);
+        showToast('Workout added successfully!', 'success');
+    }
+    catch (err) {
+        showToast(err instanceof Error ? err.message : 'Failed to add workout', 'danger');
+    }
+  }
+  async function deleteWorkout(workoutCode: number)
+  {
+    if(selectedTypeCode === null) return;
+    try {
+        await workoutApi.deleteWorkout(workoutCode);
+        workoutApi.getWorkoutsByType(selectedTypeCode as number).then(setWorkouts);
+        showToast('Workout deleted successfully!', 'success');
 
+    } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Failed to delete workout', 'danger');
+    }
+  }
+  async function editWorkout(workoutCode: number | null)
+  {
+    if(workoutCode === null) return; //check is not whitespace
+    try{
+        await workoutApi.updateWorkout(workoutCode as number, editWorkoutText);
+        setEditWorkoutText(''); //set back to blank
+        setEditingWorkout(null);
+        workoutApi.getWorkoutsByType(selectedTypeCode as number).then(setWorkouts);
+        showToast('Workout updated successfully!', 'success');
+    }
+    catch (err) {
+        showToast(err instanceof Error ? err.message : 'Failed to update type', 'danger');
+    }
+  }
+  //workout crud end
   return {
     workoutTypes,
     workouts,
@@ -78,6 +121,12 @@ export function useAdminWorkouts({ showToast }: UseAdminWorkoutsProps) {
     editWorkoutTypeText, setEditWorkoutTypeText,
     addNewType,
     deleteType,
-    editType
+    editType,
+    newWorkoutText, setNewWorkoutText,
+    editingWorkout, setEditingWorkout,
+    editWorkoutText, setEditWorkoutText,
+    addNewWorkout,
+    editWorkout,
+    deleteWorkout
   };
 }

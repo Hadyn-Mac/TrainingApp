@@ -10,9 +10,12 @@ export function validateForm(formRef: React.RefObject<HTMLFormElement | null>): 
     if (!input.value.trim()) {
       valid = false;
       input.classList.add('is-invalid');
+
+      const label = group?.querySelector('label')?.textContent || input.placeholder || 'This field';
+
       const err = document.createElement('div');
       err.className = 'invalid-feedback validation-error';
-      err.textContent = `${input.placeholder || 'This field'} is required`;
+      err.textContent = `${label} is required`;
       input.after(err);
     } else {
       input.classList.remove('is-invalid');
@@ -20,4 +23,12 @@ export function validateForm(formRef: React.RefObject<HTMLFormElement | null>): 
   });
 
   return valid;
+}
+
+export function clearFieldError(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+  const input = e.target;
+  const group = input.closest('.mb-2, .mb-3');
+  const existing = group?.querySelector('.validation-error');
+  if (existing) existing.remove();
+  input.classList.remove('is-invalid');
 }
