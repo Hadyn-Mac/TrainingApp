@@ -26,7 +26,9 @@ export default function MainLayout() {
               Manage Workouts
             </NavLink>
           )}
+          <NavLink to="/myprograms" className="nav-link">MyPrograms</NavLink>
         </Nav>
+        
         <div className="d-flex align-items-center gap-3">
           <span className="text-secondary">{user?.email}</span>
           <Button variant="outline-light" size="sm" onClick={handleLogout}>

@@ -1,0 +1,81 @@
+export interface CodesProgramStatusDto {
+  programStatusCode: number;
+  programStatusText: string;
+}
+
+export interface WorkoutProgramDto {
+  programId: number;
+  userId: string;
+  programName: string;
+
+  teamId: number | null;
+  teamProgramId: number | null;
+
+  isTemplate: boolean;
+
+  coachUserId: string | null;
+
+  programStatusCode: number;
+
+  programStatusText: string;
+
+  createdAt: string;
+  updatedAt: string;
+
+  createdBy: string | null;
+  updatedBy: string | null;
+}
+
+export interface WorkoutProgramDetailDto extends WorkoutProgramDto {
+  weeks: ProgramWeekWithDaysDto[];
+}
+
+export interface ProgramWeekDto {
+  weekId: number;
+  programId: number;
+  weekNumber: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProgramWeekWithDaysDto extends ProgramWeekDto {
+  days: ProgramDayWithExercisesDto[];
+}
+
+export interface ProgramDayDto {
+  dayId: number;
+  programId: number;
+  weekId: number;
+  dayNumber: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProgramDayWithExercisesDto extends ProgramDayDto {
+  exercises: ProgramDayExerciseDto[];
+}
+
+export interface ProgramDayExerciseDto {
+  exerciseId: number;
+  programId: number;
+  weekId: number;
+  dayId: number;
+  workoutTypeCode: number | null;
+  workoutCode: number | null;
+  rpe: number | null;
+  weightPercent: number | null;
+  weight: number | null;
+  comments: string | null;
+  setAmount: number | null;
+  repAmount: number | null;
+  actualRpe: number | null;
+  actualWeight: number | null;
+  actualPercent: number | null;
+  actualSets: number | null;
+  actualReps: number | null;
+  actualComments: string | null;
+  createdAt: string;
+  updatedAt: string;
+  updatedBy: string | null;
+}
+

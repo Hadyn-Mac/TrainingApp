@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabaseClient';
 import type { CodesWorkoutDto, CodesWorkoutTypeDto } from '../models';
 
 export async function getWorkoutTypes(): Promise<CodesWorkoutTypeDto[]> {
-  const { data, error } = await supabase.from('workout_type').select('*');
+  const { data, error } = await supabase.from('workout_type').select('*').order('workout_type_code', { ascending: true });
   if (error) throw new Error(error.message);
   return data.map(d => ({
     workoutTypeCode: d.workout_type_code,
