@@ -15,6 +15,8 @@
   --bs-body-color: var(--app-text-primary);
   --bs-secondary-color: var(--app-text-secondary);
   --bs-light: var(--app-text-primary);
+  --bs-primary: var(--app-accent); /* Maps Bootstrap's primary color to your green */
+  --bs-primary-rgb: 106, 191, 0;  /* Useful for transparent backgrounds */
 }
 
 body {
@@ -189,4 +191,47 @@ body {
 .nav-link.active, .navbar-brand.active {
   color: var(--app-accent) !important;
   font-weight: 500;
+}
+
+/* Map the standard Bootstrap text utility to your accent color */
+.text-primary {
+  color: var(--app-accent) !important;
+}
+
+/* Custom dashed border style using your variable */
+.border-dashed {
+  border: 2px dashed var(--app-border-input) !important;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.clickable-card:hover {
+  border-color: var(--app-accent) !important;
+  background-color: rgba(106, 191, 0, 0.05) !important;
+}
+
+/* 1. Darken Disabled Fields */
+.form-control:disabled, 
+.form-select:disabled {
+  background-color: #121212 !important; /* Darker than your surface color */
+  color: var(--app-text-muted) !important;
+  border-color: var(--app-border) !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Hide browser incrementers (spinners) globally */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield; /* Firefox */
+}
+
+/* Ensure numeric fields stay centered and clean */
+.form-control.no-spinner {
+  text-align: center;
+  -moz-appearance: textfield;
 }

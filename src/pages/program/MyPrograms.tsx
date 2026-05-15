@@ -37,7 +37,7 @@ export default function MyProgramsPage() {
           <div>
             <h2 className="text-light mb-1">My Programs</h2>
 
-            <p className="text-muted mb-0">
+            <p className="text-muted mb-0 small fw-bold text-uppercase">
               Create and manage your workout programs
             </p>
           </div>

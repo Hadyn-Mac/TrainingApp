@@ -7,21 +7,14 @@ export interface WorkoutProgramDto {
   programId: number;
   userId: string;
   programName: string;
-
   teamId: number | null;
   teamProgramId: number | null;
-
   isTemplate: boolean;
-
   coachUserId: string | null;
-
   programStatusCode: number;
-
   programStatusText: string;
-
   createdAt: string;
   updatedAt: string;
-
   createdBy: string | null;
   updatedBy: string | null;
 }
@@ -44,7 +37,6 @@ export interface ProgramWeekWithDaysDto extends ProgramWeekDto {
 
 export interface ProgramDayDto {
   dayId: number;
-  programId: number;
   weekId: number;
   dayNumber: number;
   createdAt: string;
@@ -57,8 +49,6 @@ export interface ProgramDayWithExercisesDto extends ProgramDayDto {
 
 export interface ProgramDayExerciseDto {
   exerciseId: number;
-  programId: number;
-  weekId: number;
   dayId: number;
   workoutTypeCode: number | null;
   workoutCode: number | null;
@@ -68,14 +58,19 @@ export interface ProgramDayExerciseDto {
   comments: string | null;
   setAmount: number | null;
   repAmount: number | null;
+  createdAt: string;
+  updatedAt: string;
+  updatedBy: string | null;
+}
+
+export interface ProgramDayExerciseActualDto {
+  exerciseId: number;
+  userId: string;
   actualRpe: number | null;
   actualWeight: number | null;
   actualPercent: number | null;
   actualSets: number | null;
   actualReps: number | null;
   actualComments: string | null;
-  createdAt: string;
   updatedAt: string;
-  updatedBy: string | null;
 }
-

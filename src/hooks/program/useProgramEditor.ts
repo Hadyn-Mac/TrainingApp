@@ -242,13 +242,9 @@ export function useProgramEditor({
 
         try {
 
-            const nextWeekNumber =
-                weeks.length + 1;
-
             const newWeek =
                 await programApi.createWeek(
-                    program.programId,
-                    nextWeekNumber
+                    program.programId
                 );
 
             setWeeks(prev => [
@@ -275,36 +271,24 @@ export function useProgramEditor({
         }
     }
 
-    async function deleteWeek(
-        weekId: number
-    ) {
+    async function deleteWeek(weekId: number) {
+        if (!program) return;
 
         try {
+            await programApi.deleteWeek(weekId);
 
-            await programApi.deleteWeek(
-                weekId
-            );
-
-            setWeeks(prev =>
-                prev.filter(
-                    week =>
-                        week.weekId !== weekId
-                )
-            );
+            // Instead of just filtering, we RE-LOAD from the source of truth
+            // This ensures Week 3 becomes Week 2 visually immediately.
+            await loadProgram(program.programId);
 
             showToast(
-                'Week deleted successfully.',
+                'Week deleted and program reordered.',
                 'success'
             );
 
         } catch (err) {
-
             console.error(err);
-
-            showToast(
-                'Failed to delete week.',
-                'danger'
-            );
+            showToast('Failed to delete week.', 'danger');
         }
     }
 

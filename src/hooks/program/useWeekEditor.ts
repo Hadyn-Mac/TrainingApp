@@ -101,14 +101,11 @@ export function useWeekEditor({
 
         try {
 
-            const nextDayNumber =
-                days.length + 1;
+
 
             const newDay =
                 await programApi.createDay(
-                    week.programId,
-                    week.weekId,
-                    nextDayNumber
+                    week.weekId
                 );
 
             setDays(prev => [
@@ -132,31 +129,25 @@ export function useWeekEditor({
         }
     }
 
-    async function deleteDay(
-        dayId: number
-    ) {
-
+    async function deleteDay(dayId: number) {
         try {
+            // 1. Delete the record from the database
+            await programApi.deleteDay(dayId);
 
-            await programApi.deleteDay(
-                dayId
-            );
-
-            setDays(prev =>
-                prev.filter(
-                    day => day.dayId !== dayId
-                )
-            );
+            // 2. Re-fetch the data from the server.
+            // The DB Trigger has already shifted the day_numbers.
+            // This refresh ensures "Day 3" visually becomes "Day 2" in your list.
+            if (weekId) {
+                await loadWeek(Number(weekId));
+            }
 
             showToast(
-                'Day deleted successfully.',
+                'Day deleted and schedule reordered.',
                 'success'
             );
 
         } catch (err) {
-
             console.error(err);
-
             showToast(
                 'Failed to delete day.',
                 'danger'

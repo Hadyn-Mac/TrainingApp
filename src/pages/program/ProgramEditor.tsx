@@ -68,7 +68,9 @@ export default function ProgramEditorPage() {
           <div>
             <h2 className="text-light mb-1">{program?.programName}</h2>
 
-            <p className="text-muted mb-0">Manage program weeks</p>
+            <p className="text-muted mb-0 small fw-bold text-uppercase">
+              Manage program weeks
+            </p>
           </div>
 
           <Button variant="primary" onClick={addWeek}>
@@ -185,7 +187,7 @@ export default function ProgramEditorPage() {
             <Card
               role="button"
               onClick={addWeek}
-              className="h-100 border-dashed"
+              className="h-100 border-dashed clickable-card"
             >
               <Card.Body
                 className="d-flex flex-column justify-content-center align-items-center text-muted"

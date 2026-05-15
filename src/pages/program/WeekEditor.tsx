@@ -40,7 +40,9 @@ export default function WeekEditorPage() {
           <div>
             <h2 className="text-light mb-1">Week {week?.weekNumber}</h2>
 
-            <p className="text-muted mb-0">Manage training days</p>
+            <p className="text-muted mb-0 small fw-bold text-uppercase">
+              Manage training days
+            </p>
           </div>
 
           <Button variant="primary" onClick={addDay}>
@@ -58,7 +60,15 @@ export default function WeekEditorPage() {
                   </div>
 
                   <div className="d-flex gap-2 mt-auto">
-                    <Button variant="outline-secondary" size="sm">
+                    <Button
+                      variant="outline-secondary"
+                      size="sm"
+                      onClick={() =>
+                        navigate(
+                          `/myPrograms/programEditor/${programId}/week/${week?.weekId}/day/${day.dayId}`,
+                        )
+                      }
+                    >
                       Edit
                     </Button>
 
