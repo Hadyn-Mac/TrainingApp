@@ -7,7 +7,7 @@ import {
 import { useParams } from 'react-router-dom';
 
 import type {
-    ProgramDayDto,
+    ProgramDayWithExercisesDto,
     ProgramWeekDto,
 } from '../../models/program';
 
@@ -32,8 +32,7 @@ export function useWeekEditor({
     const [week, setWeek] =
         useState<ProgramWeekDto | null>(null);
 
-    const [days, setDays] =
-        useState<ProgramDayDto[]>([]);
+    const [days, setDays] = useState<ProgramDayWithExercisesDto[]>([]);
 
     const [loading, setLoading] =
         useState(true);
@@ -96,36 +95,25 @@ export function useWeekEditor({
     }
 
     async function addDay() {
-
         if (!week) return;
 
         try {
+            const newDay = await programApi.createDay(week.weekId);
 
-
-
-            const newDay =
-                await programApi.createDay(
-                    week.weekId
-                );
-
+            // Manually spread the newDay and add the missing exercises property
             setDays(prev => [
                 ...prev,
-                newDay,
+                {
+                    ...newDay,
+                    exercises: [] // This satisfies the 'WithExercises' interface
+                },
             ]);
 
-            showToast(
-                'Day added successfully.',
-                'success'
-            );
+            showToast('Day added successfully.', 'success');
 
         } catch (err) {
-
             console.error(err);
-
-            showToast(
-                'Failed to add day.',
-                'danger'
-            );
+            showToast('Failed to add day.', 'danger');
         }
     }
 

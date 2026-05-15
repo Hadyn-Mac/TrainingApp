@@ -6,7 +6,9 @@ import type {
   ProgramDayDto,
   ProgramDayExerciseDto,
   ProgramDayExerciseActualDto,
-  CodesProgramStatusDto
+  CodesProgramStatusDto,
+  ProgramDayWithExercisesDto,
+  ProgramDayExerciseWithWorkoutDto
 } from '../models/program';
 
 // ── Program Statuses ──────────────────────────────────────
@@ -187,19 +189,41 @@ export async function deleteWeek(weekId: number): Promise<void> {
 
 // ── Days ──────────────────────────────────────────────────
 
-export async function getDays(weekId: number): Promise<ProgramDayDto[]> {
+export async function getDays(weekId: number): Promise<ProgramDayWithExercisesDto[]> {
   const { data, error } = await supabase
     .from('program_day')
-    .select('*')
+    .select(`
+      *,
+      exercises:program_day_exercise(
+        *,
+        workout:workout(workout_text) 
+      )
+    `)
     .eq('week_id', weekId)
-    .order('day_number', { ascending: true });
+    .order('day_number', { ascending: true })
+    .order('exercise_id', { foreignTable: 'program_day_exercise', ascending: true });
+
   if (error) throw new Error(error.message);
+
   return data.map(d => ({
     dayId: d.day_id,
     weekId: d.week_id,
     dayNumber: d.day_number,
     createdAt: d.created_at,
-    updatedAt: d.updated_at
+    updatedAt: d.updated_at,
+    exercises: (d.exercises || []).map((ex: any): ProgramDayExerciseWithWorkoutDto => ({
+      ...ex, // This spreads all original exercise fields
+      exerciseId: ex.exercise_id,
+      dayId: ex.day_id,
+      workoutTypeCode: ex.workout_type_code,
+      workoutCode: ex.workout_code,
+      // Map the joined text to our new property
+      workoutName: ex.workout?.workout_text || `Movement ${ex.workout_code}`,
+      rpe: ex.rpe,
+      weightPercent: ex.weight_percent,
+      setAmount: ex.set_amount,
+      repAmount: ex.rep_amount,
+    }))
   }));
 }
 

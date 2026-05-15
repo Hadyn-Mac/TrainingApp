@@ -44,7 +44,7 @@ export interface ProgramDayDto {
 }
 
 export interface ProgramDayWithExercisesDto extends ProgramDayDto {
-  exercises: ProgramDayExerciseDto[];
+  exercises: ProgramDayExerciseWithWorkoutDto[];
 }
 
 export interface ProgramDayExerciseDto {
@@ -61,6 +61,11 @@ export interface ProgramDayExerciseDto {
   createdAt: string;
   updatedAt: string;
   updatedBy: string | null;
+}
+
+// Add this to your models file
+export interface ProgramDayExerciseWithWorkoutDto extends ProgramDayExerciseDto {
+  workoutName: string;
 }
 
 export interface ProgramDayExerciseActualDto {
