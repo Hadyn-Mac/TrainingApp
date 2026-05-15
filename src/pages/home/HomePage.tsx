@@ -28,8 +28,8 @@ export default function HomePage() {
               <h5 className="text-light mb-1">Build your programs</h5>
               <p className="text-secondary small mb-0">
                 Create structured training programs with weeks, days, and
-                exercises. Set planned sets, reps, weight, and RPE for every
-                movement.
+                exercises. Set planned sets, reps, weight, percent, and RPE for
+                every movement.
               </p>
             </Card.Body>
           </Card>
