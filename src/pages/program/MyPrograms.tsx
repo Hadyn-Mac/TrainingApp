@@ -26,14 +26,9 @@ export default function MyProgramsPage() {
   }
 
   return (
-    <div
-      style={{
-        backgroundColor: "var(--app-bg)",
-        minHeight: "calc(100vh - 56px)",
-      }}
-    >
-      <Container className="py-4">
-        <div className="d-flex justify-content-between align-items-center mb-4">
+    <div className="app-page">
+      <Container className="app-container">
+        <div className="page-toolbar">
           <div>
             <h2 className="text-light mb-1">My Programs</h2>
 
@@ -44,6 +39,7 @@ export default function MyProgramsPage() {
 
           <Button
             variant="primary"
+            className="mobile-full"
             onClick={() => navigate("/myPrograms/programEditor")}
           >
             New Program
@@ -52,7 +48,7 @@ export default function MyProgramsPage() {
 
         <Row className="g-4">
           {programs.map((program) => (
-            <Col key={program.programId} xl={3} lg={4} md={6}>
+            <Col key={program.programId} xl={3} lg={4} sm={6} xs={12}>
               <Card className="h-100 p-3">
                 <Card.Body className="d-flex flex-column">
                   <div className="mb-3">
@@ -63,10 +59,11 @@ export default function MyProgramsPage() {
                     </p>
                   </div>
 
-                  <div className="d-flex gap-2 mt-auto">
+                  <div className="d-flex flex-column flex-sm-row gap-2 mt-auto">
                     <Button
                       variant="outline-secondary"
                       size="sm"
+                      className="mobile-full"
                       onClick={() =>
                         navigate(
                           `/myPrograms/programEditor/${program.programId}`,
@@ -77,6 +74,7 @@ export default function MyProgramsPage() {
                     </Button>
 
                     <DeleteButton
+                      className="mobile-full"
                       onDelete={() => deleteProgram(program.programId)}
                       message={`Are you sure you want to delete "${program.programName}"?`}
                     />
@@ -88,7 +86,7 @@ export default function MyProgramsPage() {
 
           {programs.length === 0 && (
             <Col xs={12}>
-              <Card className="p-5 text-center">
+              <Card className="p-3 p-sm-5 text-center">
                 <Card.Body>
                   <h5 className="text-light mb-2">No programs found</h5>
 

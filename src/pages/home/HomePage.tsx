@@ -12,9 +12,9 @@ export default function HomePage() {
         backgroundColor: "var(--app-bg)",
         minHeight: "calc(100vh - 56px)",
       }}
-      className="d-flex align-items-center justify-content-center"
+      className="d-flex align-items-center justify-content-center p-3"
     >
-      <div style={{ maxWidth: 600, width: "100%", padding: "2rem" }}>
+      <div style={{ maxWidth: 600, width: "100%" }} className="py-3 py-sm-5">
         <h1 className="text-light mb-2" style={{ fontWeight: 500 }}>
           Welcome back, {user?.email?.split("@")[0]}
         </h1>
@@ -55,7 +55,11 @@ export default function HomePage() {
           </Card>
         </div>
 
-        <Button variant="primary" onClick={() => navigate("/programs")}>
+        <Button
+          variant="primary"
+          className="mobile-full"
+          onClick={() => navigate("/programs")}
+        >
           Go to my programs →
         </Button>
       </div>

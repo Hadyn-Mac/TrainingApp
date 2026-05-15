@@ -26,11 +26,12 @@ export default function DayEditorPage() {
 
   return (
     <div className="app-page">
-      <Container className="py-4">
+      <Container className="app-container">
         {/* --- Header Section --- */}
-        <div className="d-flex justify-content-between align-items-center mb-4">
+        <div className="page-toolbar">
           <Button
             variant="outline-secondary"
+            className="mobile-full"
             onClick={() =>
               navigate(`/myPrograms/programEditor/${programId}/week/${weekId}`)
             }
@@ -43,7 +44,11 @@ export default function DayEditorPage() {
               Configure Training Session
             </p>
           </div>
-          <Button variant="primary" onClick={addExercise}>
+          <Button
+            variant="primary"
+            className="mobile-full"
+            onClick={addExercise}
+          >
             + Add Exercise
           </Button>
         </div>
@@ -59,7 +64,7 @@ export default function DayEditorPage() {
                 >
                   <Row className="g-2 align-items-end">
                     {/* Category Selector */}
-                    <Col xl={2} lg={3} md={6}>
+                    <Col xl={2} lg={3} sm={6} xs={12}>
                       <Form.Group>
                         <Form.Label className="small text-muted fw-bold text-uppercase">
                           Type
@@ -87,7 +92,7 @@ export default function DayEditorPage() {
                     </Col>
 
                     {/* Exercise Selector */}
-                    <Col xl={2} lg={3} md={6}>
+                    <Col xl={2} lg={3} sm={6} xs={12}>
                       <Form.Group>
                         <Form.Label className="small text-muted fw-bold text-uppercase">
                           Exercise
@@ -115,9 +120,9 @@ export default function DayEditorPage() {
                     </Col>
 
                     {/* Performance Metrics (Explicit Fields) */}
-                    <Col xl={4} lg={6} md={12}>
-                      <div className="d-flex gap-2">
-                        <div className="flex-grow-1">
+                    <Col xl={4} lg={6} xs={12}>
+                      <div className="metric-grid">
+                        <div>
                           <Form.Label className="small text-muted fw-bold text-uppercase">
                             Sets
                           </Form.Label>
@@ -133,7 +138,7 @@ export default function DayEditorPage() {
                             }
                           />
                         </div>
-                        <div className="flex-grow-1">
+                        <div>
                           <Form.Label className="small text-muted fw-bold text-uppercase">
                             Reps
                           </Form.Label>
@@ -149,7 +154,7 @@ export default function DayEditorPage() {
                             }
                           />
                         </div>
-                        <div className="flex-grow-1">
+                        <div>
                           <Form.Label className="small text-muted fw-bold text-uppercase">
                             Lbs
                           </Form.Label>
@@ -166,7 +171,7 @@ export default function DayEditorPage() {
                             }
                           />
                         </div>
-                        <div className="flex-grow-1">
+                        <div>
                           <Form.Label className="small text-muted fw-bold text-uppercase">
                             %
                           </Form.Label>
@@ -183,7 +188,7 @@ export default function DayEditorPage() {
                             }
                           />
                         </div>
-                        <div className="flex-grow-1">
+                        <div>
                           <Form.Label className="small text-muted fw-bold text-uppercase">
                             RPE
                           </Form.Label>
@@ -204,7 +209,7 @@ export default function DayEditorPage() {
                     </Col>
 
                     {/* Notes */}
-                    <Col xl={3} lg={10} md={9} xs={10}>
+                    <Col xl={3} lg={10} sm={9} xs={12}>
                       <Form.Group>
                         <Form.Label className="small text-muted fw-bold text-uppercase">
                           Notes
@@ -220,8 +225,9 @@ export default function DayEditorPage() {
                     </Col>
 
                     {/* Delete Action */}
-                    <Col xl={1} lg={2} md={3} xs={2} className="text-end">
+                    <Col xl={1} lg={2} sm={3} xs={12} className="text-end">
                       <DeleteButton
+                        className="mobile-full"
                         onDelete={() => deleteExercise(ex.exerciseId)}
                         message="Remove this exercise?"
                       />

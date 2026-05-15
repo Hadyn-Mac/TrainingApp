@@ -51,21 +51,17 @@ export default function ProgramEditorPage() {
   }
 
   return (
-    <div
-      style={{
-        backgroundColor: "var(--app-bg)",
-        minHeight: "calc(100vh - 56px)",
-      }}
-    >
-      <Container className="py-4">
-        <div className="d-flex justify-content-between align-items-center mb-4">
+    <div className="app-page">
+      <Container className="app-container">
+        <div className="page-toolbar">
           <Button
             variant="outline-secondary"
+            className="mobile-full"
             onClick={() => navigate("/myPrograms")}
           >
             Back
           </Button>
-          <div>
+          <div className="text-center">
             <h2 className="text-light mb-1">{program?.programName}</h2>
 
             <p className="text-muted mb-0 small fw-bold text-uppercase">
@@ -73,7 +69,7 @@ export default function ProgramEditorPage() {
             </p>
           </div>
 
-          <Button variant="primary" onClick={addWeek}>
+          <Button variant="primary" className="mobile-full" onClick={addWeek}>
             + Add Week
           </Button>
         </div>
@@ -85,7 +81,7 @@ export default function ProgramEditorPage() {
           <Card.Body>
             <Form ref={editProgramFormRef}>
               <Row className="g-3 align-items-start">
-                <Col md={6}>
+                <Col md={6} xs={12}>
                   <Form.Group className="validation-group">
                     <Form.Label>Program Name</Form.Label>
 
@@ -94,13 +90,13 @@ export default function ProgramEditorPage() {
                       className="Required"
                       onChange={(e) => {
                         setProgramName(e.target.value);
-                        clearFieldError(e as any);
+                        clearFieldError(e);
                       }}
                     />
                   </Form.Group>
                 </Col>
 
-                <Col md={3}>
+                <Col sm={6} md={3} xs={12}>
                   <Form.Group className="validation-group">
                     <Form.Label>Status</Form.Label>
 
@@ -109,7 +105,7 @@ export default function ProgramEditorPage() {
                       className="Required"
                       onChange={(e) => {
                         setStatusCode(Number(e.target.value));
-                        clearFieldError(e as any);
+                        clearFieldError(e);
                       }}
                     >
                       <option value="">Please select</option>
@@ -125,7 +121,7 @@ export default function ProgramEditorPage() {
                   </Form.Group>
                 </Col>
 
-                <Col md={3} className="mt-5">
+                <Col sm={6} md={3} xs={12} className="mt-2 mt-md-5">
                   <Form.Check
                     type="switch"
                     label="Template"
@@ -138,6 +134,7 @@ export default function ProgramEditorPage() {
               <div className="mt-4">
                 <Button
                   variant="primary"
+                  className="mobile-full"
                   onClick={() => {
                     if (!validateForm(editProgramFormRef)) return;
                     updateProgram();
@@ -152,7 +149,7 @@ export default function ProgramEditorPage() {
         <Row className="g-4">
           {weeks.map((week) => (
             /* Keep your original column sizes */
-            <Col key={week.weekId} xl={3} lg={4} md={6}>
+            <Col key={week.weekId} xl={3} lg={4} sm={6} xs={12}>
               {/* h-100 makes the card fill the column height */}
               <Card className="h-100 p-3 bg-dark border-secondary shadow-sm">
                 {/* d-flex flex-column allows us to use mt-auto on the buttons */}
@@ -166,10 +163,11 @@ export default function ProgramEditorPage() {
                   <div className="flex-grow-1"></div>
 
                   {/* mt-auto pins this div to the very bottom */}
-                  <div className="d-flex gap-2 mt-auto pt-3 border-secondary">
+                  <div className="d-flex flex-column flex-sm-row gap-2 mt-auto pt-3 border-secondary">
                     <Button
                       variant="outline-secondary"
                       size="sm"
+                      className="mobile-full"
                       onClick={() =>
                         navigate(
                           `/myPrograms/programEditor/${program?.programId}/week/${week.weekId}`,
@@ -180,6 +178,7 @@ export default function ProgramEditorPage() {
                     </Button>
 
                     <DeleteButton
+                      className="mobile-full"
                       onDelete={() => deleteWeek(week.weekId)}
                       message={`Are you sure you want to delete Week ${week.weekNumber}?`}
                     />
@@ -190,7 +189,7 @@ export default function ProgramEditorPage() {
           ))}
 
           {/* Apply the same logic to the "Add Week" card so it matches the height */}
-          <Col xl={3} lg={4} md={6}>
+          <Col xl={3} lg={4} sm={6} xs={12}>
             <Card
               role="button"
               onClick={addWeek}

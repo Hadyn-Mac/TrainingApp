@@ -88,19 +88,14 @@ export default function AdminWorkoutPage() {
   if (role !== "sysadmin") return null;
 
   return (
-    <div
-      style={{
-        backgroundColor: "var(--app-bg)",
-        minHeight: "calc(100vh - 56px)",
-      }}
-    >
-      <Container className="py-4">
+    <div className="app-page">
+      <Container className="app-container">
         <h2 className="mb-4 text-light">Manage Workouts</h2>
 
         <Row className="g-4 align-items-stretch">
           {/* Workout Types Card */}
 
-          <Col xl={6} lg={6}>
+          <Col xl={6} lg={6} xs={12}>
             <Card className="mb-4 p-3">
               <Card.Header>
                 <h5 className="text-light mb-3">Workout Types</h5>
@@ -129,7 +124,7 @@ export default function AdminWorkoutPage() {
 
                   <Button
                     variant="primary"
-                    className="mb-3"
+                    className="mb-3 mobile-full"
                     onClick={() => {
                       if (!validateForm(addTypeFormRef)) return;
 
@@ -140,7 +135,7 @@ export default function AdminWorkoutPage() {
                   </Button>
                 </Form>
 
-                <Table>
+                <Table responsive>
                   <thead>
                     <tr>
                       <th>Code</th>
@@ -160,7 +155,7 @@ export default function AdminWorkoutPage() {
                           <Button
                             variant="outline-secondary"
                             size="sm"
-                            className="me-2"
+                            className="me-2 mb-2 mb-sm-0"
                             onClick={() => {
                               setEditingType(type);
                               setEditWorkoutTypeText(type.workoutTypeText);
@@ -184,7 +179,7 @@ export default function AdminWorkoutPage() {
 
           {/* Workouts Card */}
 
-          <Col xl={6} lg={6}>
+          <Col xl={6} lg={6} xs={12}>
             <Card className="p-3">
               <Card.Header>
                 <h5 className="text-light mb-3">Workouts</h5>
@@ -197,7 +192,7 @@ export default function AdminWorkoutPage() {
               <Card.Body>
                 <Form ref={addWorkoutFormRef}>
                   <Row className="align-items-start">
-                    <Col md={4}>
+                    <Col md={4} xs={12}>
                       <Form.Group className="mb-3 validation-group">
                         <Form.Label>Workout type</Form.Label>
 
@@ -209,7 +204,7 @@ export default function AdminWorkoutPage() {
                               e.target.value ? Number(e.target.value) : null,
                             );
 
-                            clearFieldError(e as any);
+                            clearFieldError(e);
                           }}
                         >
                           <option value="">Please select</option>
@@ -226,7 +221,7 @@ export default function AdminWorkoutPage() {
                       </Form.Group>
                     </Col>
 
-                    <Col md={6}>
+                    <Col md={6} xs={12}>
                       <Form.Group className="mb-3 validation-group">
                         <Form.Label>New workout</Form.Label>
 
@@ -245,7 +240,7 @@ export default function AdminWorkoutPage() {
 
                   <Button
                     variant="primary"
-                    className="mb-3"
+                    className="mb-3 mobile-full"
                     onClick={() => {
                       if (!validateForm(addWorkoutFormRef)) return;
 
@@ -257,7 +252,7 @@ export default function AdminWorkoutPage() {
                 </Form>
 
                 {selectedTypeCode !== null && (
-                  <Table>
+                  <Table responsive>
                     <thead>
                       <tr>
                         <th>Code</th>
@@ -277,7 +272,7 @@ export default function AdminWorkoutPage() {
                             <Button
                               variant="outline-secondary"
                               size="sm"
-                              className="me-2"
+                              className="me-2 mb-2 mb-sm-0"
                               onClick={() => {
                                 setEditingWorkout(workout);
                                 setEditWorkoutText(workout.workoutText);

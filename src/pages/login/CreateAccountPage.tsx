@@ -33,10 +33,9 @@ export default function CreateAccountPage() {
 
   return (
     <div
-      className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
-      style={{ backgroundColor: 'var(--app-bg)' }}
+      className="auth-shell d-flex align-items-center justify-content-center p-3"
     >
-      <Card className="p-3" style={{ minWidth: 360 }}>
+      <Card className="auth-card p-2 p-sm-3">
         <Card.Body>
           <h3 className="mb-3">Create account</h3>
           <Form ref={formRef} onSubmit={handleRegister}>
@@ -90,7 +89,7 @@ export default function CreateAccountPage() {
                 }}
               />
             </Form.Group>
-            <div className="d-flex justify-content-center align-items-center gap-3">
+            <div className="d-flex flex-column flex-sm-row justify-content-center align-items-stretch align-items-sm-center gap-2 gap-sm-3">
               <Button variant="primary" type="submit" disabled={loading}>
                 {loading ? <><Spinner animation="border" size="sm" /> Creating...</> : 'Create account'}
               </Button>

@@ -18,11 +18,12 @@ export default function WeekEditorPage() {
 
   return (
     <div className="app-page">
-      <Container className="py-4">
+      <Container className="app-container">
         {/* Header Section */}
-        <div className="d-flex justify-content-between align-items-center mb-4">
+        <div className="page-toolbar">
           <Button
             variant="outline-secondary"
+            className="mobile-full"
             onClick={() => navigate(`/myPrograms/programEditor/${programId}`)}
           >
             Back
@@ -33,7 +34,7 @@ export default function WeekEditorPage() {
               Manage training days
             </p>
           </div>
-          <Button variant="primary" onClick={addDay}>
+          <Button variant="primary" className="mobile-full" onClick={addDay}>
             + Add Day
           </Button>
         </div>
@@ -41,7 +42,7 @@ export default function WeekEditorPage() {
         {/* 3-Column Grid (lg={4}) */}
         <Row className="g-3">
           {days.map((day) => (
-            <Col key={day.dayId} lg={3} md={6}>
+            <Col key={day.dayId} lg={3} sm={6} xs={12}>
               <Card className="h-100 bg-dark border-secondary shadow-sm">
                 <Card.Body className="d-flex flex-column">
                   {/* Card Header with Theme Green Badge */}
@@ -92,10 +93,11 @@ export default function WeekEditorPage() {
                   </div>
 
                   {/* Action Row */}
-                  <div className="d-flex gap-2 mt-auto pt-3 border-secondary">
+                  <div className="d-flex flex-column flex-sm-row gap-2 mt-auto pt-3 border-secondary">
                     <Button
                       variant="outline-secondary"
                       size="sm"
+                      className="mobile-full"
                       onClick={() =>
                         navigate(
                           `/myPrograms/programEditor/${programId}/week/${week?.weekId}/day/${day.dayId}`,
@@ -105,6 +107,7 @@ export default function WeekEditorPage() {
                       Edit
                     </Button>
                     <DeleteButton
+                      className="mobile-full"
                       onDelete={() => deleteDay(day.dayId)}
                       message={`Delete Day ${day.dayNumber}?`}
                     />
@@ -115,7 +118,7 @@ export default function WeekEditorPage() {
           ))}
 
           {/* "Add Day" Dotted Card */}
-          <Col lg={3} md={6}>
+          <Col lg={3} sm={6} xs={12}>
             <Card
               role="button"
               onClick={addDay}
