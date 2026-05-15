@@ -154,44 +154,23 @@ export function useProgramEditor({
 
     // ── Load Existing Program ───────────────────────────
 
-    async function loadProgram(
-        programId: number
-    ) {
-
+    async function loadProgram(programId: number) {
         try {
-
             setLoading(true);
 
-            const existingProgram =
-                await programApi.getProgramById(
-                    programId
-                );
-
+            const existingProgram = await programApi.getProgramById(programId);
             setProgram(existingProgram);
 
-            const existingWeeks =
-                await programApi.getWeeks(
-                    programId
-                );
+            // Get the weeks (which now include the nested days from your API)
+            const existingWeeks = await programApi.getWeeks(programId);
 
-            setWeeks(
-                existingWeeks.map(week => ({
-                    ...week,
-                    days: [],
-                }))
-            );
+            // DO NOT map over them to reset days to []. Just set the data.
+            setWeeks(existingWeeks);
 
         } catch (err) {
-
             console.error(err);
-
-            showToast(
-                'Failed to load program.',
-                'danger'
-            );
-
+            showToast('Failed to load program.', 'danger');
         } finally {
-
             setLoading(false);
         }
     }

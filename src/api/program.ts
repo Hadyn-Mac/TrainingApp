@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabaseClient';
 import type {
   WorkoutProgramDto,
   ProgramWeekDto,
+  ProgramWeekWithDaysDto,
   ProgramDayDto,
   ProgramDayExerciseDto,
   ProgramDayExerciseActualDto,
@@ -108,19 +109,34 @@ export async function deleteProgram(programId: number): Promise<void> {
 
 // ── Weeks ─────────────────────────────────────────────────
 
-export async function getWeeks(programId: number): Promise<ProgramWeekDto[]> {
+export async function getWeeks(programId: number): Promise<ProgramWeekWithDaysDto[]> {
   const { data, error } = await supabase
     .from('program_week')
-    .select('*')
+    .select(`
+      *,
+      days:program_day(*)
+    `) // This pulls the actual day rows from the database
     .eq('program_id', programId)
-    .order('week_number', { ascending: true });
+    .order('week_number', { ascending: true })
+    .order('day_number', { foreignTable: 'program_day', ascending: true });
+
   if (error) throw new Error(error.message);
-  return data.map(d => ({
-    weekId: d.week_id,
-    programId: d.program_id,
-    weekNumber: d.week_number,
-    createdAt: d.created_at,
-    updatedAt: d.updated_at
+
+  return data.map(week => ({
+    weekId: week.week_id,
+    programId: week.program_id,
+    weekNumber: week.week_number,
+    createdAt: week.created_at,
+    updatedAt: week.updated_at,
+    // This part fills the 'days' array defined in your extended interface
+    days: (week.days || []).map((d: any) => ({
+      dayId: d.day_id,
+      weekId: d.week_id,
+      dayNumber: d.day_number,
+      createdAt: d.created_at,
+      updatedAt: d.updated_at,
+      exercises: [] // Matches ProgramDayWithExercisesDto
+    }))
   }));
 }
 
