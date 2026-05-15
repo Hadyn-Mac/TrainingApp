@@ -17,7 +17,7 @@ interface UseDayEditorProps {
 }
 
 export function useDayEditor({ showToast }: UseDayEditorProps) {
-    const { programId, weekId, dayId } = useParams();
+    const { weekId, dayId } = useParams();
 
     // Data States
     const [day, setDay] = useState<ProgramDayDto | null>(null);
