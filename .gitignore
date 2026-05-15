@@ -1,7 +1,12 @@
 #env
 .env
 .env.local
+.env.development
+.env.development.local
+.env.preview
+.env.preview.local
 .env.production
+.env.production.local
 # Logs
 logs
 *.log
