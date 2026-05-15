@@ -58,7 +58,7 @@ export default function HomePage() {
         <Button
           variant="primary"
           className="mobile-full"
-          onClick={() => navigate("/programs")}
+          onClick={() => navigate("/myprograms")}
         >
           Go to my programs →
         </Button>
