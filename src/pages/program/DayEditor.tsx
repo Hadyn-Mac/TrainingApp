@@ -156,7 +156,7 @@ export default function DayEditorPage() {
                         </div>
                         <div>
                           <Form.Label className="small text-muted fw-bold text-uppercase">
-                            Lbs
+                            Lbs/Kg
                           </Form.Label>
                           <Form.Control
                             type="number"

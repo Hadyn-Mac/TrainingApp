@@ -69,12 +69,14 @@ export interface ProgramDayExerciseWithWorkoutDto extends ProgramDayExerciseDto 
 }
 
 export interface ProgramDayExerciseActualDto {
+  actualId: number;         // New unique identifier
   exerciseId: number;
   userId: string;
+  setNumber: number;        // Tells the UI which set row this is (1, 2, 3...)
+
   actualRpe: number | null;
   actualWeight: number | null;
   actualPercent: number | null;
-  actualSets: number | null;
   actualReps: number | null;
   actualComments: string | null;
   updatedAt: string;

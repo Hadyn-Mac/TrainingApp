@@ -89,19 +89,8 @@ export function useDayEditor({ showToast }: UseDayEditorProps) {
     async function addExercise() {
         if (!day) return;
         try {
-            const newExercise = await programApi.createExercise({
-                dayId: day.dayId,
-                workoutTypeCode: null,
-                workoutCode: null,
-                rpe: null,
-                weightPercent: null,
-                weight: null,
-                comments: '',
-                setAmount: null,
-                repAmount: null
-            });
+            const newExercise = await programApi.createExercise(day.dayId);
 
-            await programApi.createActual(newExercise.exerciseId);
             setExercises(prev => [...prev, newExercise]);
             showToast('Exercise added.', 'success');
         } catch (err) {

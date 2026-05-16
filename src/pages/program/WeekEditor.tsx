@@ -51,10 +51,10 @@ export default function WeekEditorPage() {
                       Day {day.dayNumber}
                     </h6>
                     <span
-                      className="badge rounded-pill bg-dark text-primary border border-secondary"
+                      className="badge rounded-pill bg-dark text-primary border border-secondary text-uppercase"
                       style={{ fontSize: "10px", padding: "5px 10px" }}
                     >
-                      {day.exercises.length} EXERCISES
+                      {day.exercises.length} Exercises
                     </span>
                   </div>
 
