@@ -406,19 +406,21 @@ export async function getActual(exerciseId: number): Promise<ProgramDayExerciseA
 export async function createActualSet(
   exerciseId: number
 ): Promise<ProgramDayExerciseActualDto> {
-  // 1. Grab the logged-in user's authentication details
   const user = await authApi.CheckAuth();
 
-  // 2. find latest set for this exercise
-  const { data: latestSet, error: latestSetError } = await supabase
+  const { data: sets, error: latestSetError } = await supabase
     .from('program_day_exercise_actual')
     .select('set_number')
     .eq('exercise_id', exerciseId)
     .eq('user_id', user!.id)
     .order('set_number', { ascending: false })
-    .maybeSingle();
+    .limit(1); // <-- Safe for any number of existing rows!
+
   if (latestSetError) throw new Error(latestSetError.message);
-  const nextSetNumber = (latestSet?.set_number ?? 0) + 1;
+
+  // If array has a row, use it; otherwise default to 0
+  const latestSetNumber = sets && sets.length > 0 ? sets[0].set_number : 0;
+  const nextSetNumber = latestSetNumber + 1;
 
   // 3. Insert a new row for this set with the correct set number 
   const { data, error } = await supabase
