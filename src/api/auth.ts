@@ -17,7 +17,10 @@ export async function registerUser({ email, password, firstName, lastName}: Regi
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { first_name: firstName, last_name: lastName} }
+    options: {
+      data: { first_name: firstName, last_name: lastName},
+      emailRedirectTo: `${window.location.origin}/login`,
+    }
   });
   if (error) throw new Error(error.message);
   const user = data.user!;
