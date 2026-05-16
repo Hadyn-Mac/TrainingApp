@@ -28,6 +28,12 @@ export async function getProgramStatuses(): Promise<CodesProgramStatusDto[]> {
 // ── Programs ──────────────────────────────────────────────
 
 export async function getPrograms(): Promise<WorkoutProgramDto[]> {
+
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("User is not authenticated");
+  }
   const { data, error } = await supabase
     .from('workout_program')
     .select(`
@@ -36,6 +42,7 @@ export async function getPrograms(): Promise<WorkoutProgramDto[]> {
         program_status_text
       )
     `)
+    .eq('user_id', user.id) // <-- Replace 'user_id' with your actual foreign key column name
     .order('program_id', { ascending: true });
   if (error) throw new Error(error.message);
   return data.map(mapProgram);
