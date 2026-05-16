@@ -72,12 +72,24 @@ export default function MyProgramsPage() {
                     >
                       Edit
                     </Button>
-
                     <DeleteButton
                       className="mobile-full"
                       onDelete={() => deleteProgram(program.programId)}
                       message={`Are you sure you want to delete "${program.programName}"?`}
                     />
+
+                    <Button
+                      variant="outline-secondary"
+                      size="sm"
+                      className="mobile-full"
+                      onClick={() =>
+                        navigate(
+                          `/myPrograms/workoutlogger/${program.programId}`,
+                        )
+                      }
+                    >
+                      Log workout
+                    </Button>
                   </div>
                 </Card.Body>
               </Card>

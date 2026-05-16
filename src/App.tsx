@@ -16,6 +16,7 @@ import {
   ProgramEditorPage,
   WeekEditorPage,
   DayEditorPage,
+  WorkoutLoggerPage,
 } from "./pages/program";
 
 import { useAuth } from "./hooks/useAuth";
@@ -77,6 +78,11 @@ export default function App() {
           <Route
             path="/myPrograms/programEditor/:programId/week/:weekId/day/:dayId"
             element={<DayEditorPage />}
+          />
+
+          <Route
+            path="/myprograms/workoutlogger/:programId"
+            element={<WorkoutLoggerPage />}
           />
         </Route>
       </Routes>

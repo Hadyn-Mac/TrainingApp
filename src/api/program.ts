@@ -8,8 +8,11 @@ import type {
   ProgramDayExerciseActualDto,
   CodesProgramStatusDto,
   ProgramDayWithExercisesDto,
-  ProgramDayExerciseWithWorkoutDto
+  ProgramDayExerciseWithWorkoutDto,
+  WorkoutProgramDetailDto
 } from '../models/program';
+
+import * as authApi from '../api/auth';
 
 // ── Program Statuses ──────────────────────────────────────
 
@@ -27,13 +30,40 @@ export async function getProgramStatuses(): Promise<CodesProgramStatusDto[]> {
 
 // ── Programs ──────────────────────────────────────────────
 
+export async function getProgramBlueprintTree(programId: number): Promise<WorkoutProgramDetailDto> {
+  const { data, error } = await supabase
+    .from('workout_program')
+    .select(`
+      *,
+      codes_program_status (
+        program_status_text
+      ),
+      program_week (
+        *,
+        program_day (
+          *,
+          program_day_exercise (
+            *,
+            workout (
+              workout_text
+            )
+          )
+        )
+      )
+    `)
+    .eq('program_id', programId)
+    .order('week_number', { foreignTable: 'program_week', ascending: true })
+    .order('day_number', { foreignTable: 'program_week.program_day', ascending: true })
+    .single();
+
+  if (error) throw new Error(error.message);
+  return mapProgramDetailTree(data);
+}
+
 export async function getPrograms(): Promise<WorkoutProgramDto[]> {
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const user = await authApi.CheckAuth();
 
-  if (authError || !user) {
-    throw new Error("User is not authenticated");
-  }
   const { data, error } = await supabase
     .from('workout_program')
     .select(`
@@ -67,7 +97,7 @@ export async function createProgram(
   programName: string,
   isTemplate: boolean = false
 ): Promise<WorkoutProgramDto> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await authApi.CheckAuth();
   const { data, error } = await supabase
     .from('workout_program')
     .insert({
@@ -95,7 +125,7 @@ export async function updateProgram(
   isTemplate: boolean,
   programStatusCode: number
 ): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await authApi.CheckAuth();
   const { error } = await supabase
     .from('workout_program')
     .update({
@@ -104,7 +134,8 @@ export async function updateProgram(
       program_status_code: programStatusCode,
       updated_by: user!.id
     })
-    .eq('program_id', programId);
+    .eq('program_id', programId)
+    .eq('user_id', user.id);
   if (error) throw new Error(error.message);
 }
 
@@ -291,32 +322,26 @@ export async function getExercises(dayId: number): Promise<ProgramDayExerciseDto
   return data.map(mapExercise);
 }
 
-export async function createExercise(
-  exercise: Omit<ProgramDayExerciseDto, 'exerciseId' | 'createdAt' | 'updatedAt' | 'updatedBy'>
-): Promise<ProgramDayExerciseDto> {
-  const { data: { user } } = await supabase.auth.getUser();
+export async function createExercise(dayId: number): Promise<ProgramDayExerciseDto> {
+  const user = await authApi.CheckAuth();
+
   const { data, error } = await supabase
     .from('program_day_exercise')
     .insert({
-      day_id: exercise.dayId,
-      workout_type_code: exercise.workoutTypeCode,
-      workout_code: exercise.workoutCode,
-      rpe: exercise.rpe,
-      weight_percent: exercise.weightPercent,
-      weight: exercise.weight,
-      comments: exercise.comments,
-      set_amount: exercise.setAmount,
-      rep_amount: exercise.repAmount,
-      updated_by: user!.id
+      day_id: dayId,
+      updated_by: user.id
+      // Note: workout_type_code, rpe, weight, set_amount, etc., will 
+      // automatically insert as NULL or use your DB defaults!
     })
     .select()
     .single();
+
   if (error) throw new Error(error.message);
   return mapExercise(data);
 }
 
 export async function updateExercise(exercise: ProgramDayExerciseDto): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await authApi.CheckAuth();
   const { error } = await supabase
     .from('program_day_exercise')
     .update({
@@ -345,8 +370,29 @@ export async function deleteExercise(exerciseId: number): Promise<void> {
 // ── Exercise Actuals ──────────────────────────────────────
 // One row per (exercise_id, user_id) — created on assignment, updated in place.
 
+export async function getActualsForDay(dayId: number): Promise<ProgramDayExerciseActualDto[]> {
+  const user = await authApi.CheckAuth();
+
+  const { data, error } = await supabase
+    .from('program_day_exercise_actual')
+    .select(`
+      *,
+      program_day_exercise!inner (
+        day_id
+      )
+    `)
+    .eq('user_id', user.id)
+    .eq('program_day_exercise.day_id', dayId)
+    .order('set_number', { ascending: true });
+
+  if (error) throw new Error(error.message);
+
+  // Return a flat array of mapped rows: ProgramDayExerciseActualDto[]
+  return data.map(mapActual);
+}
+
 export async function getActual(exerciseId: number): Promise<ProgramDayExerciseActualDto | null> {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await authApi.CheckAuth();
   const { data, error } = await supabase
     .from('program_day_exercise_actual')
     .select('*')
@@ -357,46 +403,66 @@ export async function getActual(exerciseId: number): Promise<ProgramDayExerciseA
   return data ? mapActual(data) : null;
 }
 
-export async function createActual(exerciseId: number): Promise<ProgramDayExerciseActualDto> {
-  const { data: { user } } = await supabase.auth.getUser();
+export async function createActualSet(
+  exerciseId: number
+): Promise<ProgramDayExerciseActualDto> {
+  // 1. Grab the logged-in user's authentication details
+  const user = await authApi.CheckAuth();
+
+  // 2. find latest set for this exercise
+  const { data: latestSet, error: latestSetError } = await supabase
+    .from('program_day_exercise_actual')
+    .select('set_number')
+    .eq('exercise_id', exerciseId)
+    .eq('user_id', user!.id)
+    .order('set_number', { ascending: false })
+    .maybeSingle();
+  if (latestSetError) throw new Error(latestSetError.message);
+  const nextSetNumber = (latestSet?.set_number ?? 0) + 1;
+
+  // 3. Insert a new row for this set with the correct set number 
   const { data, error } = await supabase
     .from('program_day_exercise_actual')
     .insert({
       exercise_id: exerciseId,
-      user_id: user!.id
+      user_id: user.id,
+      set_number: nextSetNumber
     })
     .select()
     .single();
+
   if (error) throw new Error(error.message);
+
   return mapActual(data);
 }
 
-export async function updateActual(
-  exerciseId: number,
-  actual: Omit<ProgramDayExerciseActualDto, 'exerciseId' | 'userId' | 'updatedAt'>
-): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
+export async function updateActualSet(actual: ProgramDayExerciseActualDto): Promise<void> {
+  // 1. Securely verify the logged-in user session
+  const user = await authApi.CheckAuth();
+
   const { error } = await supabase
     .from('program_day_exercise_actual')
     .update({
       actual_rpe: actual.actualRpe,
       actual_weight: actual.actualWeight,
       actual_percent: actual.actualPercent,
-      actual_sets: actual.actualSets,
       actual_reps: actual.actualReps,
-      actual_comments: actual.actualComments
+      actual_comments: actual.actualComments,
+      updated_at: new Date().toISOString()
     })
-    .eq('exercise_id', exerciseId)
-    .eq('user_id', user!.id);
+    // 2. Lock down the match constraint: Both the actual_id AND the user_id must match
+    .eq('actual_id', actual.actualId)
+    .eq('user_id', user.id);
+
   if (error) throw new Error(error.message);
 }
 
-export async function deleteActual(exerciseId: number): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
+export async function deleteActualSet(actualId: number): Promise<void> {
+  const user = await authApi.CheckAuth();
   const { error } = await supabase
     .from('program_day_exercise_actual')
     .delete()
-    .eq('exercise_id', exerciseId)
+    .eq('actual_id', actualId)
     .eq('user_id', user!.id);
   if (error) throw new Error(error.message);
 }
@@ -441,14 +507,46 @@ function mapExercise(d: any): ProgramDayExerciseDto {
 
 function mapActual(d: any): ProgramDayExerciseActualDto {
   return {
+    actualId: d.actual_id,
     exerciseId: d.exercise_id,
     userId: d.user_id,
     actualRpe: d.actual_rpe,
     actualWeight: d.actual_weight,
     actualPercent: d.actual_percent,
-    actualSets: d.actual_sets,
+    setNumber: d.set_number,
     actualReps: d.actual_reps,
     actualComments: d.actual_comments,
     updatedAt: d.updated_at
+  };
+}
+
+function mapProgramDetailTree(d: any): WorkoutProgramDetailDto {
+  return {
+    ...mapProgram(d),
+    weeks: (d.program_week || []).map((w: any) => ({
+      weekId: w.week_id,
+      programId: w.program_id,
+      weekOrder: w.week_number,
+      createdAt: w.created_at,
+      days: (w.program_day || []).map((day: any) => ({
+        dayId: day.day_id,
+        weekId: day.week_id,
+        dayOrder: day.day_number,
+        createdAt: day.created_at,
+        exercises: (day.program_day_exercise || []).map((ex: any) => ({
+          ...mapExercise(ex),
+          exerciseId: ex.exercise_id,
+          dayId: ex.day_id,
+          workoutTypeCode: ex.workout_type_code,
+          workoutCode: ex.workout_code,
+          rpe: ex.rpe,
+          weightPercent: ex.weight_percent,
+          setAmount: ex.set_amount,
+          repAmount: ex.rep_amount,
+          workoutName: ex.workout?.workout_text || `Movement ${ex.workout_code || ''}`,
+          actuals: []
+        }))
+      }))
+    }))
   };
 }

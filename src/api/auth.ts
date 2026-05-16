@@ -13,20 +13,29 @@ export async function loginUser({ email, password }: LoginPayload): Promise<Curr
   };
 }
 
-export async function registerUser({ email, password, firstName, lastName}: RegisterPayload): Promise<CurrentUser> {
+export async function registerUser({ email, password, firstName, lastName }: RegisterPayload): Promise<CurrentUser> {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { first_name: firstName, last_name: lastName},
+      data: { first_name: firstName, last_name: lastName },
       emailRedirectTo: `${window.location.origin}/login`,
     }
   });
   if (error) throw new Error(error.message);
   const user = data.user!;
-  return { id: user.id, email: user.email!, firstName, lastName};
+  return { id: user.id, email: user.email!, firstName, lastName };
 }
 
 export async function logoutUser(): Promise<void> {
   await supabase.auth.signOut();
+}
+
+export async function CheckAuth() {
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("User is not authenticated");
+  }
+  return user;
 }
