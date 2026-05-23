@@ -62,6 +62,13 @@ export default function MainLayout() {
               >
                 MyPrograms
               </NavLink>
+              <NavLink
+                to="/myteams"
+                className="nav-link"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                MyTeams
+              </NavLink>
             </Nav>
 
             <div className="user-actions d-flex align-items-stretch flex-column gap-2 pb-2">
@@ -82,6 +89,9 @@ export default function MainLayout() {
             )}
             <NavLink to="/myprograms" className="nav-link">
               MyPrograms
+            </NavLink>
+            <NavLink to="/myteams" className="nav-link">
+              MyTeams
             </NavLink>
           </Nav>
 

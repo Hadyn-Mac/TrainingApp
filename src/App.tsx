@@ -19,6 +19,8 @@ import {
   WorkoutLoggerPage,
 } from "./pages/program";
 
+import { MyTeamsPage, TeamEditorPage } from "./pages/team";
+
 import { useAuth } from "./hooks/useAuth";
 
 export default function App() {
@@ -59,6 +61,10 @@ export default function App() {
           />
 
           <Route path="/myprograms" element={<MyProgramsPage />} />
+
+          <Route path="/myteams" element={<MyTeamsPage />} />
+
+          <Route path="/myteams/teamEditor/:teamId" element={<TeamEditorPage />} />
 
           <Route
             path="/myprograms/programEditor"
