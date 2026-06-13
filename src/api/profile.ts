@@ -11,6 +11,6 @@ export async function getProfile(userId: string): Promise<Profile> {
   if (error) throw new Error(error.message);
   return {
     id: data.id,
-    role: data.role
+    role: data.role,
   };
 }
