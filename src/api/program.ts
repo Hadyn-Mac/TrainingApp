@@ -8,7 +8,6 @@ import type {
   ProgramDayExerciseActualDto,
   CodesProgramStatusDto,
   ProgramDayWithExercisesDto,
-  ProgramDayExerciseWithWorkoutDto,
   WorkoutProgramDetailDto,
 } from '../models/program';
 
