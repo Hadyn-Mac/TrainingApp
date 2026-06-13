@@ -31,11 +31,8 @@ export async function logoutUser(): Promise<void> {
   await supabase.auth.signOut();
 }
 
-export async function CheckAuth() {
+export async function checkAuth() {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("User is not authenticated");
-  }
+  if (authError || !user) throw new Error('User is not authenticated');
   return user;
 }
