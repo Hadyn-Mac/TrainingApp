@@ -1,15 +1,15 @@
-import { useState, useRef } from 'react';
-import type { FormEvent } from 'react';
-import { Form, Button, Card, Spinner } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
-import { registerUser } from '../../api/auth';
-import { validateForm, clearFieldError } from '../../hooks/useValidation';
+import { useState, useRef } from "react";
+import type { FormEvent } from "react";
+import { Form, Button, Card, Spinner } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
+import { registerUser } from "../../api/auth";
+import { validateForm, clearFieldError } from "../../hooks/useValidation";
 
 export default function CreateAccountPage() {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -22,9 +22,10 @@ export default function CreateAccountPage() {
     setStatus(null);
     try {
       await registerUser({ firstName, lastName, email, password });
-      setStatus('Account created! Check your email to confirm.');
+      setStatus("Account created! Check your email to confirm.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Registration failed';
+      const message =
+        error instanceof Error ? error.message : "Registration failed";
       setStatus(message);
     } finally {
       setLoading(false);
@@ -32,12 +33,10 @@ export default function CreateAccountPage() {
   }
 
   return (
-    <div
-      className="auth-shell d-flex align-items-center justify-content-center p-3"
-    >
+    <div className="auth-shell d-flex align-items-center justify-content-center p-3">
       <Card className="auth-card p-2 p-sm-3">
         <Card.Body>
-          <h3 className="mb-3">Create account</h3>
+          <h3 className="mb-3 validation-group">Create account</h3>
           <Form ref={formRef} onSubmit={handleRegister}>
             <Form.Group className="mb-2">
               <Form.Label>First name</Form.Label>
@@ -45,45 +44,45 @@ export default function CreateAccountPage() {
                 className="Required"
                 placeholder="First name"
                 value={firstName}
-                onChange={e => {
+                onChange={(e) => {
                   setFirstName(e.target.value);
                   clearFieldError(e);
                 }}
               />
             </Form.Group>
-            <Form.Group className="mb-2">
+            <Form.Group className="mb-2 validation-group">
               <Form.Label>Last name</Form.Label>
               <Form.Control
                 className="Required"
                 placeholder="Last name"
                 value={lastName}
-                onChange={e => {
+                onChange={(e) => {
                   setLastName(e.target.value);
                   clearFieldError(e);
                 }}
               />
             </Form.Group>
-            <Form.Group className="mb-2">
+            <Form.Group className="mb-2 validation-group">
               <Form.Label>Email</Form.Label>
               <Form.Control
                 className="Required"
                 type="email"
                 placeholder="Email"
                 value={email}
-                onChange={e => {
+                onChange={(e) => {
                   setEmail(e.target.value);
                   clearFieldError(e);
                 }}
               />
             </Form.Group>
-            <Form.Group className="mb-3">
+            <Form.Group className="mb-3 validation-group">
               <Form.Label>Password</Form.Label>
               <Form.Control
                 className="Required"
                 type="password"
                 placeholder="Password"
                 value={password}
-                onChange={e => {
+                onChange={(e) => {
                   setPassword(e.target.value);
                   clearFieldError(e);
                 }}
@@ -91,15 +90,23 @@ export default function CreateAccountPage() {
             </Form.Group>
             <div className="d-flex flex-column flex-sm-row justify-content-center align-items-stretch align-items-sm-center gap-2 gap-sm-3">
               <Button variant="primary" type="submit" disabled={loading}>
-                {loading ? <><Spinner animation="border" size="sm" /> Creating...</> : 'Create account'}
+                {loading ? (
+                  <>
+                    <Spinner animation="border" size="sm" /> Creating...
+                  </>
+                ) : (
+                  "Create account"
+                )}
               </Button>
-              <Button variant="link" onClick={() => navigate('/login')}>
+              <Button variant="link" onClick={() => navigate("/login")}>
                 Back to sign in
               </Button>
             </div>
           </Form>
           {status && (
-            <div className={`mt-3 text-center ${status.includes('created') ? 'text-success' : 'text-danger'}`}>
+            <div
+              className={`mt-3 text-center ${status.includes("created") ? "text-success" : "text-danger"}`}
+            >
               {status}
             </div>
           )}
