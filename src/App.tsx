@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import LoginPage from "./pages/login/LoginPage";
 import CreateAccountPage from "./pages/login/CreateAccountPage";
+import ForgotPasswordPage from "./pages/login/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/login/ResetPasswordPage";
 
 import HomePage from "./pages/home/HomePage";
 
@@ -47,6 +49,15 @@ export default function App() {
           path="/login/create"
           element={!user ? <CreateAccountPage /> : <Navigate to="/" />}
         />
+
+        <Route
+          path="/forgot-password"
+          element={!user ? <ForgotPasswordPage /> : <Navigate to="/" />}
+        />
+
+        {/* No auth guard here — the recovery link creates a session
+            before the user has "really" logged in */}
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route element={user ? <MainLayout /> : <Navigate to="/login" />}>
           <Route path="/" element={<HomePage />} />
