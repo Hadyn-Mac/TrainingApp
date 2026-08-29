@@ -1,38 +1,43 @@
 # QuikMacTraining
 
-Training program builder built with React, TypeScript, Vite, Bootstrap, and Supabase.
+A React and Supabase workout application for building structured programs and logging performance against planned training.
 
-## Local Development
+## Current capabilities
 
-Create a local development env file:
+- Email/password authentication and password recovery
+- Role-protected workout administration
+- Programs composed of weeks, days, and exercise prescriptions
+- Planned sets, reps, weight, percentage, RPE, and notes
+- Actual set logging with weight, reps, percentage, RPE, and comments
+- Program templates that can be copied into ready-to-run training programs
+- Program structure summaries and reusable week/day duplication
+- Restored workout navigation and per-day completion feedback
 
-```powershell
-Copy-Item .env.development.example .env.development.local
-```
+## Development
 
-Fill in the development Supabase values, then run:
-
-```powershell
+```bash
 npm install
 npm run dev
 ```
 
-## Deployments
+The application requires `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local environment.
 
-Use separate Supabase projects and environment variables for development and production.
+## Checks
 
-See [docs/deployment.md](docs/deployment.md) for the branch, Vercel, and Supabase workflow.
-
-## Scripts
-
-- `npm run dev`: start Vite locally
-- `npm run build`: typecheck and create a production build
-- `npm run preview`: preview the production build
-- `npm run lint`: run ESLint
-
-## Environment Variables
-
-```txt
-VITE_SUPABASE_URL
-VITE_SUPABASE_ANON_KEY
+```bash
+npm run lint
+npm run build
 ```
+
+## Structure
+
+- `src/api/contracts` — typed API request and response contracts
+- `src/api/backends` — backend-specific implementations
+- `src/api/handlers` — application-facing API operations and error normalization
+- `src/components/common` — reusable application-wide UI
+- `src/pages/program` — program pages with colocated hooks and page-specific components
+- `src/models` — domain models shared by UI and API contracts
+
+## Known data limitation
+
+Actual sets currently belong to a program exercise and user, but not to a distinct workout session. Historical sessions, calendars, and progression over repeated runs will require a workout-session entity in the database.

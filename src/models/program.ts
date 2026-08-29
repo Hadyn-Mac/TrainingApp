@@ -19,6 +19,12 @@ export interface WorkoutProgramDto {
   updatedBy: string | null;
 }
 
+export interface WorkoutProgramSummaryDto extends WorkoutProgramDto {
+  weekCount: number;
+  dayCount: number;
+  exerciseCount: number;
+}
+
 export interface WorkoutProgramDetailDto extends WorkoutProgramDto {
   weeks: ProgramWeekWithDaysDto[];
 }
@@ -63,16 +69,15 @@ export interface ProgramDayExerciseDto {
   updatedBy: string | null;
 }
 
-// Add this to your models file
 export interface ProgramDayExerciseWithWorkoutDto extends ProgramDayExerciseDto {
   workoutName: string;
 }
 
 export interface ProgramDayExerciseActualDto {
-  actualId: number;         // New unique identifier
+  actualId: number;
   exerciseId: number;
   userId: string;
-  setNumber: number;        // Tells the UI which set row this is (1, 2, 3...)
+  setNumber: number;
 
   actualRpe: number | null;
   actualWeight: number | null;
@@ -80,4 +85,18 @@ export interface ProgramDayExerciseActualDto {
   actualReps: number | null;
   actualComments: string | null;
   updatedAt: string;
+}
+
+export interface DuplicateProgramWeekResultDto {
+  weekId: number;
+  programId: number;
+  weekNumber: number;
+  sourceWeekId: number;
+}
+
+export interface DuplicateProgramDayResultDto {
+  dayId: number;
+  weekId: number;
+  dayNumber: number;
+  sourceDayId: number;
 }

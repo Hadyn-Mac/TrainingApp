@@ -24,6 +24,24 @@ body {
   color: var(--app-text-primary);
 }
 
+.app-initializing {
+  background-color: var(--app-bg);
+  min-height: 100vh;
+}
+
+.page-loader {
+  align-items: center;
+  background-color: var(--app-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 56px);
+}
+
+.app-toast-container {
+  z-index: 9999;
+}
+
 .app-page {
   background-color: var(--app-bg);
   min-height: calc(100vh - 56px);
@@ -40,6 +58,10 @@ body {
   align-items: center;
   gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.page-toolbar-spacer {
+  width: 82px;
 }
 
 .auth-shell {
@@ -117,13 +139,15 @@ body {
   border-color: var(--app-border) !important;
 }
 
-.form-control {
+.form-control,
+.form-select {
   background-color: var(--app-surface-raised) !important;
   color: var(--app-text-primary) !important;
   border-color: var(--app-border-input) !important;
 }
 
-.form-control:focus {
+.form-control:focus,
+.form-select:focus {
   background-color: var(--app-surface-raised) !important;
   color: var(--app-text-primary) !important;
   border-color: var(--app-accent) !important;
@@ -132,6 +156,16 @@ body {
 
 .form-control::placeholder {
   color: var(--app-text-muted) !important;
+}
+
+.template-switch .form-check-input:checked {
+  background-color: var(--app-accent);
+  border-color: var(--app-accent);
+}
+
+.template-switch .form-check-input:focus {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 0.2rem rgba(106, 191, 0, 0.2);
 }
 
 .btn-primary {
@@ -219,14 +253,6 @@ body {
   background-color: var(--app-surface-raised) !important;
 }
 
-.table-striped tbody tr:nth-of-type(odd) td {
-  background-color: var(--app-surface-raised) !important;
-}
-
-.table-bordered {
-  border: 1px solid var(--app-border) !important;
-}
-
 .modal-content {
   background-color: var(--app-surface) !important;
   border-color: var(--app-border) !important;
@@ -271,7 +297,7 @@ body {
   color: var(--app-text-primary) !important;
 }
 
-.nav-link.active, .navbar-brand.active {
+.nav-link.active {
   color: var(--app-accent) !important;
   font-weight: 500;
 }
@@ -290,6 +316,202 @@ body {
 .clickable-card:hover {
   border-color: var(--app-accent) !important;
   background-color: rgba(106, 191, 0, 0.05) !important;
+}
+
+.add-action-card-medium {
+  min-height: 160px;
+}
+
+.add-action-card-tall {
+  min-height: 250px;
+}
+
+.exercise-count-badge {
+  font-size: 0.625rem;
+  padding: 0.3125rem 0.625rem;
+}
+
+.day-exercise-list {
+  max-height: 160px;
+  min-height: 120px;
+  scrollbar-width: thin;
+}
+
+.day-exercise-summary {
+  font-size: 0.6875rem;
+}
+
+.app-breadcrumbs .breadcrumb {
+  margin-bottom: 0;
+}
+
+.app-breadcrumbs .breadcrumb-item,
+.app-breadcrumbs .breadcrumb-item a {
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.app-breadcrumbs .breadcrumb-item a:hover,
+.app-breadcrumbs .breadcrumb-item.active {
+  color: var(--app-text-primary);
+}
+
+.app-breadcrumbs .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--app-border-input);
+}
+
+.save-state {
+  display: inline-block;
+  font-size: 0.7rem;
+  min-height: 1rem;
+  white-space: nowrap;
+}
+
+.save-state-saving { color: var(--app-text-muted); }
+.save-state-saved { color: var(--app-accent); }
+.save-state-error { color: var(--app-error); }
+
+.skeleton-card {
+  min-height: 190px;
+}
+
+.dashboard-container {
+  max-width: 1140px;
+}
+
+.dashboard-hero {
+  padding: 1.5rem 0 0.5rem;
+}
+
+.dashboard-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.dashboard-stat .card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+}
+
+.dashboard-stat-value {
+  color: var(--app-text-primary);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dashboard-stat-label {
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.dashboard-primary-card {
+  background:
+    linear-gradient(135deg, rgba(106, 191, 0, 0.13), transparent 55%),
+    var(--app-surface) !important;
+}
+
+.program-filters {
+  background-color: rgba(36, 36, 36, 0.75) !important;
+}
+
+.program-structure-summary {
+  color: var(--app-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  gap: 0.5rem 1rem;
+}
+
+.empty-state {
+  border-style: dashed !important;
+}
+
+.sticky-workout-navigation {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 10;
+}
+
+.workout-navigation-pill {
+  cursor: pointer;
+  padding: 0.625rem 1rem;
+}
+
+.workout-navigation-pill-week {
+  font-size: 0.9rem;
+}
+
+.workout-navigation-pill-day {
+  font-size: 0.85rem;
+}
+
+.workout-day-progress {
+  opacity: 0.85;
+}
+
+.session-progress-card,
+.prescription-panel {
+  background-color: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--app-border);
+}
+
+.prescription-panel {
+  border-radius: 0.5rem;
+  padding: 0.9rem;
+}
+
+.prescription-label {
+  color: var(--app-text-muted);
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+}
+
+.prescription-metrics {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.prescription-metrics div {
+  display: flex;
+  flex-direction: column;
+}
+
+.prescription-metrics strong {
+  color: var(--app-text-primary);
+  font-size: 1.05rem;
+}
+
+.prescription-metrics span {
+  color: var(--app-text-muted);
+  font-size: 0.7rem;
+}
+
+.exercise-progress {
+  background-color: #151515;
+  height: 0.35rem;
+}
+
+.workout-exercise-card {
+  border-color: var(--app-border) !important;
+  transition: border-color 0.2s ease;
+}
+
+.workout-exercise-card.exercise-complete {
+  border-color: rgba(106, 191, 0, 0.55) !important;
+}
+
+.workout-set-row {
+  border-bottom: 1px solid var(--app-border);
 }
 
 /* 1. Darken Disabled Fields */
@@ -311,12 +533,6 @@ input::-webkit-inner-spin-button {
 
 input[type=number] {
   -moz-appearance: textfield; /* Firefox */
-}
-
-/* Ensure numeric fields stay centered and clean */
-.form-control.no-spinner {
-  text-align: center;
-  -moz-appearance: textfield;
 }
 
 @media (max-width: 575.98px) {
@@ -343,6 +559,10 @@ input[type=number] {
   .page-toolbar .btn,
   .mobile-full {
     width: 100%;
+  }
+
+  .page-toolbar-spacer {
+    display: none;
   }
 
   .navbar {
@@ -394,5 +614,13 @@ input[type=number] {
 
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sticky-workout-navigation {
+    position: static;
+  }
+
+  .prescription-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

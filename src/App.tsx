@@ -11,7 +11,7 @@ import HomePage from "./pages/home/HomePage";
 
 import MainLayout from "./layout/MainLayout";
 
-import AdminWorkoutPage from "./pages/admin/AdminWorkoutPage";
+import AdminWorkoutPage from "./pages/admin/workouts/AdminWorkoutPage";
 
 import {
   MyProgramsPage,
@@ -27,14 +27,7 @@ export default function App() {
   const { user, role, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div
-        style={{
-          backgroundColor: "var(--app-bg)",
-          minHeight: "100vh",
-        }}
-      />
-    );
+    return <div className="app-initializing" />;
   }
 
   return (
@@ -82,12 +75,12 @@ export default function App() {
           />
 
           <Route
-            path="/myPrograms/programEditor/:programId/week/:weekId"
+            path="/myprograms/programEditor/:programId/week/:weekId"
             element={<WeekEditorPage />}
           />
 
           <Route
-            path="/myPrograms/programEditor/:programId/week/:weekId/day/:dayId"
+            path="/myprograms/programEditor/:programId/week/:weekId/day/:dayId"
             element={<DayEditorPage />}
           />
 

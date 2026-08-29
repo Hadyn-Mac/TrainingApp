@@ -6,16 +6,7 @@ interface PageLoaderProps {
 
 export default function PageLoader({ text = "Loading..." }: PageLoaderProps) {
   return (
-    <div
-      style={{
-        backgroundColor: "var(--app-bg)",
-        minHeight: "calc(100vh - 56px)",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
+    <div className="page-loader">
       <Spinner animation="border" variant="light" className="mb-3" />
 
       <h4 className="text-light">{text}</h4>

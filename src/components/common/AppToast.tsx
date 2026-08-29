@@ -1,5 +1,4 @@
 import { Toast, ToastContainer } from 'react-bootstrap';
-import { useState, useEffect } from 'react';
 
 export type ToastType = 'success' | 'danger' | 'warning' | 'info';
 
@@ -11,17 +10,6 @@ interface AppToastProps {
 }
 
 export default function AppToast({ message, type = 'success', onClose, delay = 3000 }: AppToastProps) {
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    if (message) setShow(true);
-  }, [message]);
-
-  function handleClose() {
-    setShow(false);
-    onClose();
-  }
-
   const icons: Record<ToastType, string> = {
     success: '✓',
     danger: '✕',
@@ -30,8 +18,8 @@ export default function AppToast({ message, type = 'success', onClose, delay = 3
   };
 
   return (
-    <ToastContainer position="bottom-end" className="p-3" style={{ zIndex: 9999 }}>
-      <Toast show={show} onClose={handleClose} delay={delay} autohide bg={type}>
+    <ToastContainer position="bottom-end" className="app-toast-container p-3">
+      <Toast show={Boolean(message)} onClose={onClose} delay={delay} autohide bg={type}>
         <Toast.Header>
           <strong className="me-auto">{icons[type]} {type.charAt(0).toUpperCase() + type.slice(1)}</strong>
         </Toast.Header>
