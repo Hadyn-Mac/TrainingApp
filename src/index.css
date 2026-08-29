@@ -197,6 +197,22 @@ body {
   color: #000000 !important;
 }
 
+.btn-outline-primary {
+  color: var(--app-accent) !important;
+  border-color: var(--app-accent) !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--app-accent) !important;
+  border-color: var(--app-accent) !important;
+  color: #000000 !important;
+}
+
+.btn-outline-primary:disabled {
+  color: var(--app-accent-disabled) !important;
+  border-color: var(--app-accent-disabled) !important;
+}
+
 .form-label {
   color: var(--app-text-secondary);
 }
