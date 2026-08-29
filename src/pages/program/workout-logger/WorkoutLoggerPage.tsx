@@ -1,9 +1,9 @@
 import { Badge, Button, Card, Container } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import PageLoader from '../../components/common/PageLoader';
-import WorkoutExerciseCard from '../../components/program/WorkoutExerciseCard';
-import { useToastContext } from '../../context/ToastContext';
-import { useWorkoutLogger } from '../../hooks/program/useWorkoutLogger';
+import PageLoader from '../../../components/common/PageLoader';
+import WorkoutExerciseCard from './WorkoutExerciseCard';
+import { useToastContext } from '../../../context/ToastContext';
+import { useWorkoutLogger } from './useWorkoutLogger';
 
 export default function WorkoutLoggerPage() {
   const navigate = useNavigate();

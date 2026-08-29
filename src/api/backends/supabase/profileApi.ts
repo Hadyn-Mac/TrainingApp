@@ -1,6 +1,6 @@
 import { supabase } from '../../../lib/supabaseClient';
 import type { UserRole } from '../../../models';
-import type { ProfileApi } from '../../models';
+import type { ProfileApi } from '../../contracts';
 
 interface ProfileRow {
   id: string;

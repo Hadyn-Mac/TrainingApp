@@ -11,7 +11,7 @@ import HomePage from "./pages/home/HomePage";
 
 import MainLayout from "./layout/MainLayout";
 
-import AdminWorkoutPage from "./pages/admin/AdminWorkoutPage";
+import AdminWorkoutPage from "./pages/admin/workouts/AdminWorkoutPage";
 
 import {
   MyProgramsPage,

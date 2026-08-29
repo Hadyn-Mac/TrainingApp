@@ -1,6 +1,6 @@
 import { supabase } from '../../../lib/supabaseClient';
 import type { CurrentUser } from '../../../models';
-import type { AuthApi, AuthenticatedUserResponse } from '../../models';
+import type { AuthApi, AuthenticatedUserResponse } from '../../contracts';
 
 function mapUser(user: {
   id: string;

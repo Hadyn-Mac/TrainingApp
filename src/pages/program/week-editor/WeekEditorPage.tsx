@@ -1,11 +1,11 @@
 import { Button, Col, Container, Row } from "react-bootstrap";
-import DeleteButton from "../../components/common/DeleteButton";
-import PageLoader from "../../components/common/PageLoader";
-import { useToastContext } from "../../context/ToastContext";
-import { useWeekEditor } from "../../hooks/program/useWeekEditor";
+import DeleteButton from "../../../components/common/DeleteButton";
+import PageLoader from "../../../components/common/PageLoader";
+import { useToastContext } from "../../../context/ToastContext";
+import { useWeekEditor } from "./useWeekEditor";
 import { useNavigate } from "react-router-dom";
-import AddActionCard from "../../components/program/AddActionCard";
-import ManagementCard from "../../components/program/ManagementCard";
+import AddActionCard from "../../../components/common/AddActionCard";
+import ManagementCard from "../shared/ManagementCard";
 
 export default function WeekEditorPage() {
   const { showToast } = useToastContext();

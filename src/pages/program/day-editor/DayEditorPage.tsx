@@ -1,10 +1,10 @@
 import { Button, Card, Container } from 'react-bootstrap';
 import { useNavigate, useParams } from 'react-router-dom';
-import AddActionCard from '../../components/program/AddActionCard';
-import ExerciseEditorRow from '../../components/program/ExerciseEditorRow';
-import PageLoader from '../../components/common/PageLoader';
-import { useToastContext } from '../../context/ToastContext';
-import { useDayEditor } from '../../hooks/program/useDayEditor';
+import AddActionCard from '../../../components/common/AddActionCard';
+import ExerciseEditorRow from './ExerciseEditorRow';
+import PageLoader from '../../../components/common/PageLoader';
+import { useToastContext } from '../../../context/ToastContext';
+import { useDayEditor } from './useDayEditor';
 
 export default function DayEditorPage() {
   const { showToast } = useToastContext();

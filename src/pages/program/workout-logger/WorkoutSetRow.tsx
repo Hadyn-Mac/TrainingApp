@@ -1,6 +1,6 @@
 import { Col, Form, Row } from 'react-bootstrap';
-import type { ProgramDayExerciseActualDto } from '../../models';
-import DeleteButton from '../common/DeleteButton';
+import type { ProgramDayExerciseActualDto } from '../../../models';
+import DeleteButton from '../../../components/common/DeleteButton';
 
 interface WorkoutSetRowProps {
   set: ProgramDayExerciseActualDto;

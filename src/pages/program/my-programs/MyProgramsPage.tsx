@@ -1,17 +1,17 @@
-// pages/program/MyProgramsPage.tsx
+// pages/program/my-programs/MyProgramsPage.tsx
 
 import { useNavigate } from "react-router-dom";
 
 import { Container, Button, Card, Row, Col } from "react-bootstrap";
 
-import DeleteButton from "../../components/common/DeleteButton";
+import DeleteButton from "../../../components/common/DeleteButton";
 
-import PageLoader from "../../components/common/PageLoader";
+import PageLoader from "../../../components/common/PageLoader";
 
-import { useToastContext } from "../../context/ToastContext";
+import { useToastContext } from "../../../context/ToastContext";
 
-import { useMyPrograms } from "../../hooks/program/useMyPrograms";
-import ManagementCard from "../../components/program/ManagementCard";
+import { useMyPrograms } from "./useMyPrograms";
+import ManagementCard from "../shared/ManagementCard";
 
 export default function MyProgramsPage() {
   const navigate = useNavigate();

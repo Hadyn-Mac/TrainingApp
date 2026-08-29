@@ -8,7 +8,7 @@ import type {
   GetWorkoutsByTypeRequest,
   UpdateWorkoutRequest,
   UpdateWorkoutTypeRequest,
-} from '../models';
+} from '../contracts';
 
 export const workoutHandler = {
   getWorkoutTypes: () =>

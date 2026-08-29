@@ -2,8 +2,8 @@ import { Card, Col, Row } from 'react-bootstrap';
 import type {
   ProgramDayExerciseActualDto,
   ProgramDayExerciseWithWorkoutDto,
-} from '../../models';
-import AddActionCard from './AddActionCard';
+} from '../../../models';
+import AddActionCard from '../../../components/common/AddActionCard';
 import WorkoutSetRow from './WorkoutSetRow';
 
 interface WorkoutExerciseCardProps {

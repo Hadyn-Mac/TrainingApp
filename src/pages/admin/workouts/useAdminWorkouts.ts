@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { workoutHandler } from '../../api/handlers';
+import { workoutHandler } from '../../../api/handlers';
 
 import type {
   CodesWorkoutDto,
   CodesWorkoutTypeDto
-} from '../../models';
+} from '../../../models';
 
-import type { ToastType } from '../../components/common/AppToast';
+import type { ToastType } from '../../../components/common/AppToast';
 
 interface UseAdminWorkoutsProps {
   showToast: (message: string, type?: ToastType) => void;

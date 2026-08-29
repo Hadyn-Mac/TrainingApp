@@ -8,7 +8,7 @@ import type {
   GetDaysResponse,
   GetProgramBlueprintResponse,
   GetWeeksResponse,
-} from '../../models';
+} from '../../contracts';
 import type {
   ProgramDayExerciseActualDto,
   ProgramDayExerciseDto,

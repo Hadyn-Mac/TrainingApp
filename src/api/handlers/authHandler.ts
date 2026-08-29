@@ -6,7 +6,7 @@ import type {
   PasswordResetRequest,
   RegisterRequest,
   UpdatePasswordRequest,
-} from '../models';
+} from '../contracts';
 
 export const authHandler = {
   login: (request: LoginRequest) =>

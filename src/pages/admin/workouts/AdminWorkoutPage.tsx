@@ -12,17 +12,17 @@ import {
   Modal,
 } from "react-bootstrap";
 
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../../hooks/useAuth";
 
-import { useAdminWorkouts } from "../../hooks/admin/useAdminWorkouts";
+import { useAdminWorkouts } from "./useAdminWorkouts";
 
-import DeleteButton from "../../components/common/DeleteButton";
-import CancelButton from "../../components/common/CancelButton";
+import DeleteButton from "../../../components/common/DeleteButton";
+import CancelButton from "../../../components/common/CancelButton";
 
-import { useToastContext } from "../../context/ToastContext";
+import { useToastContext } from "../../../context/ToastContext";
 
-import { validateForm, clearFieldError } from "../../hooks/useValidation";
-import PageLoader from "../../components/common/PageLoader";
+import { validateForm, clearFieldError } from "../../../hooks/useValidation";
+import PageLoader from "../../../components/common/PageLoader";
 
 export default function AdminWorkoutPage() {
   const { role, loading } = useAuth();

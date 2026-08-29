@@ -10,9 +10,9 @@ import { useParams } from 'react-router-dom';
 import type {
     ProgramDayWithExercisesDto,
     ProgramWeekDto,
-} from '../../models/program';
+} from '../../../models/program';
 
-import { programHandler } from '../../api/handlers';
+import { programHandler } from '../../../api/handlers';
 
 interface UseWeekEditorProps {
     showToast: (

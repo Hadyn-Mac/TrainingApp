@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { programHandler } from '../../api/handlers';
+import { programHandler } from '../../../api/handlers';
 import type {
   CodesProgramStatusDto,
   ProgramWeekWithDaysDto,
   WorkoutProgramDto,
-} from '../../models';
+} from '../../../models';
 
 interface UseProgramEditorProps {
   showToast: (

@@ -1,6 +1,6 @@
 import { Card, Col, Form, Row } from 'react-bootstrap';
-import type { CodesWorkoutDto, CodesWorkoutTypeDto, ProgramDayExerciseDto } from '../../models';
-import DeleteButton from '../common/DeleteButton';
+import type { CodesWorkoutDto, CodesWorkoutTypeDto, ProgramDayExerciseDto } from '../../../models';
+import DeleteButton from '../../../components/common/DeleteButton';
 
 interface ExerciseEditorRowProps {
   exercise: ProgramDayExerciseDto;

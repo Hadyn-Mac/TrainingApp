@@ -1,21 +1,21 @@
-// pages/program/ProgramEditorPage.tsx
+// pages/program/program-editor/ProgramEditorPage.tsx
 
 import { Button, Card, Col, Container, Row, Form } from "react-bootstrap";
 
-import DeleteButton from "../../components/common/DeleteButton";
+import DeleteButton from "../../../components/common/DeleteButton";
 
-import PageLoader from "../../components/common/PageLoader";
+import PageLoader from "../../../components/common/PageLoader";
 
-import { useToastContext } from "../../context/ToastContext";
+import { useToastContext } from "../../../context/ToastContext";
 
-import { useProgramEditor } from "../../hooks/program/useProgramEditor";
+import { useProgramEditor } from "./useProgramEditor";
 
-import { validateForm, clearFieldError } from "../../hooks/useValidation";
+import { validateForm, clearFieldError } from "../../../hooks/useValidation";
 import { useRef } from "react";
 
 import { useNavigate } from "react-router-dom";
-import AddActionCard from "../../components/program/AddActionCard";
-import ManagementCard from "../../components/program/ManagementCard";
+import AddActionCard from "../../../components/common/AddActionCard";
+import ManagementCard from "../shared/ManagementCard";
 
 export default function ProgramEditorPage() {
   const { showToast } = useToastContext();

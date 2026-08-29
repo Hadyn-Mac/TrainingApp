@@ -1,16 +1,16 @@
-// hooks/program/useMyPrograms.ts
+// pages/program/my-programs/useMyPrograms.ts
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { programHandler } from '../../api/handlers';
+import { programHandler } from '../../../api/handlers';
 
 import type {
   WorkoutProgramDto,
-} from '../../models';
+} from '../../../models';
 
 import type {
   ToastType,
-} from '../../components/common/AppToast';
+} from '../../../components/common/AppToast';
 
 interface UseMyProgramsProps {
   showToast: (

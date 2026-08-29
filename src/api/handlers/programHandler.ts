@@ -10,7 +10,7 @@ import type {
   UpdateExerciseRequest,
   UpdateProgramRequest,
   WeekIdRequest,
-} from '../models';
+} from '../contracts';
 
 const call = <T>(operation: () => Promise<T>, message: string) =>
   handleApiCall(operation, message);

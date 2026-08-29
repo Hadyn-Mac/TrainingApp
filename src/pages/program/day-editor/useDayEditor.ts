@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { programHandler, workoutHandler } from '../../api/handlers';
+import { programHandler, workoutHandler } from '../../../api/handlers';
 import type {
   CodesWorkoutDto,
   CodesWorkoutTypeDto,
   ProgramDayDto,
   ProgramDayExerciseDto,
-} from '../../models';
+} from '../../../models';
 
 interface UseDayEditorProps {
   showToast: (

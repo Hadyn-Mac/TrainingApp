@@ -1,6 +1,6 @@
 import { apiBackend } from '../backend';
 import { handleApiCall } from '../errors';
-import type { GetEmailsByRoleRequest, GetProfileRequest } from '../models';
+import type { GetEmailsByRoleRequest, GetProfileRequest } from '../contracts';
 
 export const profileHandler = {
   getProfile: (request: GetProfileRequest) =>

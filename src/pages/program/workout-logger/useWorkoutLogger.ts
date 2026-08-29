@@ -3,9 +3,9 @@ import { useParams } from 'react-router-dom';
 import type {
     WorkoutProgramDetailDto,
     ProgramDayExerciseActualDto
-} from '../../models/program';
+} from '../../../models/program';
 
-import { programHandler } from '../../api/handlers';
+import { programHandler } from '../../../api/handlers';
 
 interface UseWorkoutLoggerProps {
     showToast: (

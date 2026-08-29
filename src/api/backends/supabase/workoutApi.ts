@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabaseClient';
-import type { WorkoutApi } from '../../models';
+import type { WorkoutApi } from '../../contracts';
 
 export const supabaseWorkoutApi: WorkoutApi = {
   async getWorkoutTypes() {
