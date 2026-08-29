@@ -11,7 +11,7 @@ export default function WorkoutLoggerPage() {
   const navigate = useNavigate();
   const { showToast } = useToastContext();
   const {
-    program, weeks, days, activeExercises, actuals, loading, actualsLoading,
+    program, weeks, days, activeExercises, actuals, dayCompletion, loading, actualsLoading,
     saveStates, creatingExerciseIds,
     selectedWeek, setSelectedWeek, selectedDay, setSelectedDay,
     addSet, addPlannedSets, updateSet, deleteSet,
@@ -45,7 +45,7 @@ export default function WorkoutLoggerPage() {
           <div className="mb-3">
             <span className="text-muted small fw-bold d-block mb-2 text-uppercase">Weeks:</span>
             <div className="d-flex flex-wrap gap-2">
-              {weeks.map((week, index) => (
+              {weeks.map((week) => (
                 <Badge
                   key={week.weekId}
                   pill
@@ -58,7 +58,7 @@ export default function WorkoutLoggerPage() {
                     if (event.key === 'Enter' || event.key === ' ') setSelectedWeek(week.weekId);
                   }}
                 >
-                  Week {index + 1}
+                  Week {week.weekNumber}
                 </Badge>
               ))}
             </div>
@@ -68,22 +68,32 @@ export default function WorkoutLoggerPage() {
             <div className="pt-2 border-top border-secondary">
               <span className="text-muted small fw-bold d-block mb-2 text-uppercase">Days:</span>
               <div className="d-flex flex-wrap gap-2">
-                {days.map((day, index) => (
-                  <Badge
-                    key={day.dayId}
-                    pill
-                    bg={selectedDay === day.dayId ? 'primary' : 'secondary'}
-                    role="button"
-                    tabIndex={0}
-                    className="workout-navigation-pill workout-navigation-pill-day"
-                    onClick={() => setSelectedDay(day.dayId)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') setSelectedDay(day.dayId);
-                    }}
-                  >
-                    Day {index + 1}
-                  </Badge>
-                ))}
+                {days.map((day) => {
+                  const progress = dayCompletion[day.dayId];
+                  const complete = progress?.totalExercises > 0
+                    && progress.completedExercises === progress.totalExercises;
+                  return (
+                    <Badge
+                      key={day.dayId}
+                      pill
+                      bg={selectedDay === day.dayId ? 'primary' : complete ? 'success' : 'secondary'}
+                      role="button"
+                      tabIndex={0}
+                      className="workout-navigation-pill workout-navigation-pill-day"
+                      onClick={() => setSelectedDay(day.dayId)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') setSelectedDay(day.dayId);
+                      }}
+                    >
+                      Day {day.dayNumber}
+                      {progress?.totalExercises > 0 && (
+                        <span className="workout-day-progress ms-2">
+                          {complete ? '✓' : `${progress.completedExercises}/${progress.totalExercises}`}
+                        </span>
+                      )}
+                    </Badge>
+                  );
+                })}
               </div>
             </div>
           )}

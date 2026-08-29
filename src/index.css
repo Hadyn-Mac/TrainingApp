@@ -158,6 +158,16 @@ body {
   color: var(--app-text-muted) !important;
 }
 
+.template-switch .form-check-input:checked {
+  background-color: var(--app-accent);
+  border-color: var(--app-accent);
+}
+
+.template-switch .form-check-input:focus {
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 0.2rem rgba(106, 191, 0, 0.2);
+}
+
 .btn-primary {
   background-color: var(--app-accent) !important;
   border-color: var(--app-accent) !important;
@@ -409,6 +419,14 @@ body {
   background-color: rgba(36, 36, 36, 0.75) !important;
 }
 
+.program-structure-summary {
+  color: var(--app-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  gap: 0.5rem 1rem;
+}
+
 .empty-state {
   border-style: dashed !important;
 }
@@ -430,6 +448,10 @@ body {
 
 .workout-navigation-pill-day {
   font-size: 0.85rem;
+}
+
+.workout-day-progress {
+  opacity: 0.85;
 }
 
 .session-progress-card,

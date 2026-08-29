@@ -25,7 +25,7 @@ export default function ManagementCard({
         </div>
         {children && <div className="flex-grow-1">{children}</div>}
         {!children && <div className="flex-grow-1" />}
-        <div className="d-flex flex-column flex-sm-row gap-2 mt-auto pt-3 border-secondary">
+        <div className="d-flex flex-column flex-sm-row flex-wrap gap-2 mt-auto pt-3 border-secondary">
           {actions}
         </div>
       </Card.Body>

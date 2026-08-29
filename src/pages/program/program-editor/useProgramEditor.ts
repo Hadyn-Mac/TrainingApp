@@ -23,7 +23,14 @@ export function useProgramEditor({ showToast }: UseProgramEditorProps) {
   const [programName, setProgramName] = useState('');
   const [isTemplate, setIsTemplate] = useState(false);
   const [statusCode, setStatusCode] = useState(1);
+  const [saving, setSaving] = useState(false);
+  const [duplicatingWeekIds, setDuplicatingWeekIds] = useState<Set<number>>(new Set());
   const createProgramPromiseRef = useRef<Promise<WorkoutProgramDto> | null>(null);
+  const isDirty = Boolean(program) && (
+    programName !== program?.programName
+    || isTemplate !== program?.isTemplate
+    || statusCode !== program?.programStatusCode
+  );
 
   function applyProgram(loadedProgram: WorkoutProgramDto) {
     setProgram(loadedProgram);
@@ -82,38 +89,30 @@ export function useProgramEditor({ showToast }: UseProgramEditorProps) {
     };
   }, [programId, showToast]);
 
-  async function loadProgram(id: number) {
-    try {
-      setLoading(true);
-      const [loadedProgram, loadedWeeks] = await Promise.all([
-        programHandler.getProgram({ programId: id }),
-        programHandler.getWeeks({ programId: id }),
-      ]);
-      applyProgram(loadedProgram);
-      setWeeks(loadedWeeks);
-    } catch (error) {
-      console.error(error);
-      showToast('Failed to load program.', 'danger');
-    } finally {
-      setLoading(false);
-    }
+  async function refreshWeeks(id: number) {
+    const loadedWeeks = await programHandler.getWeeks({ programId: id });
+    setWeeks(loadedWeeks);
   }
 
   async function updateProgram() {
-    if (!programName.trim() || !program) return;
+    if (!programName.trim() || !program || !isDirty || saving) return;
 
     try {
+      setSaving(true);
       await programHandler.updateProgram({
         programId: program.programId,
-        programName,
+        programName: programName.trim(),
         isTemplate,
         programStatusCode: statusCode,
       });
-      await loadProgram(program.programId);
+      const updatedProgram = await programHandler.getProgram({ programId: program.programId });
+      applyProgram(updatedProgram);
       showToast('Program updated successfully.', 'success');
     } catch (error) {
       console.error(error);
       showToast('Failed to update program.', 'danger');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -135,7 +134,7 @@ export function useProgramEditor({ showToast }: UseProgramEditorProps) {
 
     try {
       await programHandler.deleteWeek({ weekId });
-      await loadProgram(program.programId);
+      await refreshWeeks(program.programId);
       showToast('Week deleted and program reordered.', 'success');
     } catch (error) {
       console.error(error);
@@ -143,10 +142,32 @@ export function useProgramEditor({ showToast }: UseProgramEditorProps) {
     }
   }
 
+  async function duplicateWeek(weekId: number) {
+    if (!program || duplicatingWeekIds.has(weekId)) return;
+    setDuplicatingWeekIds((current) => new Set(current).add(weekId));
+    try {
+      const result = await programHandler.duplicateWeek({ weekId });
+      await refreshWeeks(program.programId);
+      showToast(`Week ${result.weekNumber} created from this week.`, 'success');
+    } catch (error) {
+      console.error(error);
+      showToast('Failed to duplicate week.', 'danger');
+    } finally {
+      setDuplicatingWeekIds((current) => {
+        const next = new Set(current);
+        next.delete(weekId);
+        return next;
+      });
+    }
+  }
+
   return {
     program,
     weeks,
     loading,
+    isDirty,
+    saving,
+    duplicatingWeekIds,
     programName,
     setProgramName,
     codesProgramStatus,
@@ -156,6 +177,7 @@ export function useProgramEditor({ showToast }: UseProgramEditorProps) {
     setStatusCode,
     updateProgram,
     addWeek,
+    duplicateWeek,
     deleteWeek,
   };
 }

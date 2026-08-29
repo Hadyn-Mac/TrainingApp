@@ -9,11 +9,14 @@ import type {
   GetDaysResponse,
   GetProgramBlueprintResponse,
   GetWeeksResponse,
+  DuplicateDayResponse,
+  DuplicateWeekResponse,
 } from '../../contracts';
 import type {
   ProgramDayExerciseActualDto,
   ProgramDayExerciseDto,
   WorkoutProgramDto,
+  WorkoutProgramSummaryDto,
 } from '../../../models';
 import { supabaseAuthApi } from './authApi';
 
@@ -38,6 +41,15 @@ function mapProgram(row: DataRow): WorkoutProgramDto {
     updatedAt: row.updated_at as string,
     createdBy: row.created_by as string | null,
     updatedBy: row.updated_by as string | null,
+  };
+}
+
+function mapProgramSummary(row: DataRow): WorkoutProgramSummaryDto {
+  return {
+    ...mapProgram(row),
+    weekCount: Number(row.week_count ?? 0),
+    dayCount: Number(row.day_count ?? 0),
+    exerciseCount: Number(row.exercise_count ?? 0),
   };
 }
 
@@ -97,11 +109,9 @@ export const supabaseProgramApi: ProgramApi = {
   },
 
   async getPrograms() {
-    const { data, error } = await supabase.rpc('get_programs', {
-      p_user_id: await getUserId(),
-    });
+    const { data, error } = await supabase.rpc('get_program_summaries');
     if (error) throw error;
-    return rows(data).map(mapProgram);
+    return rows(data).map(mapProgramSummary);
   },
 
   async getProgram({ programId }) {
@@ -166,6 +176,14 @@ export const supabaseProgramApi: ProgramApi = {
     return data as CreateWeekResponse;
   },
 
+  async duplicateWeek({ weekId }) {
+    const { data, error } = await supabase.rpc('duplicate_program_week', {
+      p_week_id: weekId,
+    });
+    if (error) throw error;
+    return data as DuplicateWeekResponse;
+  },
+
   async deleteWeek({ weekId }) {
     const { error } = await supabase.rpc('delete_week', { p_week_id: weekId });
     if (error) throw error;
@@ -181,6 +199,14 @@ export const supabaseProgramApi: ProgramApi = {
     const { data, error } = await supabase.rpc('create_day', { p_week_id: weekId });
     if (error) throw error;
     return data as CreateDayResponse;
+  },
+
+  async duplicateDay({ dayId }) {
+    const { data, error } = await supabase.rpc('duplicate_program_day', {
+      p_day_id: dayId,
+    });
+    if (error) throw error;
+    return data as DuplicateDayResponse;
   },
 
   async deleteDay({ dayId }) {

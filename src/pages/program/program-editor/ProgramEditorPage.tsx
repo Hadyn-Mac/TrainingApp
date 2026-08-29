@@ -1,6 +1,6 @@
 // pages/program/program-editor/ProgramEditorPage.tsx
 
-import { Button, Card, Col, Container, Row, Form } from "react-bootstrap";
+import { Button, Card, Col, Container, Row, Form, Spinner } from "react-bootstrap";
 
 import DeleteButton from "../../../components/common/DeleteButton";
 
@@ -18,6 +18,7 @@ import AddActionCard from "../../../components/common/AddActionCard";
 import ManagementCard from "../shared/ManagementCard";
 import AppBreadcrumbs from "../../../components/common/AppBreadcrumbs";
 import PageToolbar from "../../../components/common/PageToolbar";
+import { useUnsavedChanges } from "../../../hooks/useUnsavedChanges";
 
 export default function ProgramEditorPage() {
   const { showToast } = useToastContext();
@@ -28,6 +29,9 @@ export default function ProgramEditorPage() {
     program,
     weeks,
     loading,
+    isDirty,
+    saving,
+    duplicatingWeekIds,
 
     // Form State
     programName,
@@ -45,10 +49,12 @@ export default function ProgramEditorPage() {
     updateProgram,
 
     addWeek,
+    duplicateWeek,
     deleteWeek,
   } = useProgramEditor({
     showToast,
   });
+  const confirmNavigation = useUnsavedChanges(isDirty);
 
   if (loading) {
     return <PageLoader />;
@@ -64,7 +70,7 @@ export default function ProgramEditorPage() {
         <PageToolbar
           title={program?.programName}
           subtitle="Manage program weeks"
-          onBack={() => navigate('/myprograms')}
+          onBack={() => confirmNavigation(() => navigate('/myprograms'))}
           actionLabel="+ Add Week"
           onAction={addWeek}
         />
@@ -118,6 +124,7 @@ export default function ProgramEditorPage() {
 
                 <Col sm={6} md={3} xs={12} className="mt-2 mt-md-5">
                   <Form.Check
+                    className="template-switch"
                     type="switch"
                     label="Template"
                     checked={isTemplate}
@@ -126,17 +133,22 @@ export default function ProgramEditorPage() {
                 </Col>
               </Row>
 
-              <div className="mt-4">
+              <div className="d-flex flex-column flex-sm-row align-items-sm-center gap-2 mt-4">
                 <Button
                   variant="primary"
                   className="mobile-full"
+                  disabled={!isDirty || saving}
                   onClick={() => {
                     if (!validateForm(editProgramFormRef)) return;
                     updateProgram();
                   }}
                 >
-                  Save Program
+                  {saving && <Spinner animation="border" size="sm" className="me-2" />}
+                  {saving ? 'Saving…' : 'Save Program'}
                 </Button>
+                <span className={`small ${isDirty ? 'text-warning' : 'text-muted'}`} role="status">
+                  {isDirty ? 'Unsaved changes' : 'All changes saved'}
+                </span>
               </div>
             </Form>
           </Card.Body>
@@ -155,12 +167,22 @@ export default function ProgramEditorPage() {
                       size="sm"
                       className="mobile-full"
                       onClick={() =>
-                        navigate(
+                        confirmNavigation(() => navigate(
                           `/myprograms/programEditor/${program?.programId}/week/${week.weekId}`,
-                        )
+                        ))
                       }
                     >
                       Edit
+                    </Button>
+
+                    <Button
+                      variant="outline-secondary"
+                      size="sm"
+                      className="mobile-full"
+                      disabled={duplicatingWeekIds.has(week.weekId)}
+                      onClick={() => duplicateWeek(week.weekId)}
+                    >
+                      {duplicatingWeekIds.has(week.weekId) ? 'Duplicating…' : 'Duplicate'}
                     </Button>
 
                     <DeleteButton

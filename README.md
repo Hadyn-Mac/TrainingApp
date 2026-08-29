@@ -10,6 +10,8 @@ A React and Supabase workout application for building structured programs and lo
 - Planned sets, reps, weight, percentage, RPE, and notes
 - Actual set logging with weight, reps, percentage, RPE, and comments
 - Program templates that can be copied into ready-to-run training programs
+- Program structure summaries and reusable week/day duplication
+- Restored workout navigation and per-day completion feedback
 
 ## Development
 

@@ -13,6 +13,10 @@ import CopyTemplateModal from './CopyTemplateModal';
 
 type ProgramKind = 'all' | 'programs' | 'templates';
 
+function formatCount(count: number, label: string) {
+  return `${count} ${label}${count === 1 ? '' : 's'}`;
+}
+
 export default function MyProgramsPage() {
   const navigate = useNavigate();
   const { showToast } = useToastContext();
@@ -143,6 +147,11 @@ export default function MyProgramsPage() {
                     </>
                   }
                 >
+                  <div className="program-structure-summary mb-3">
+                    <span>{formatCount(program.weekCount, 'week')}</span>
+                    <span>{formatCount(program.dayCount, 'day')}</span>
+                    <span>{formatCount(program.exerciseCount, 'exercise')}</span>
+                  </div>
                   <p className="small text-muted mb-0">
                     Updated {new Date(program.updatedAt).toLocaleDateString()}
                   </p>

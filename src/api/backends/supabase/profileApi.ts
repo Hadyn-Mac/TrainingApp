@@ -4,8 +4,8 @@ import type { ProfileApi } from '../../contracts';
 
 interface ProfileRow {
   id: string;
-  first_name?: string;
-  last_name?: string;
+  first_name: string | null;
+  last_name: string | null;
   email: string;
   code_roles: { role_text?: string } | { role_text?: string }[] | null;
 }
@@ -26,8 +26,8 @@ export const supabaseProfileApi: ProfileApi = {
     return {
       id: row.id,
       role: roleText as UserRole,
-      firstName: row.first_name,
-      lastName: row.last_name,
+      firstName: row.first_name ?? undefined,
+      lastName: row.last_name ?? undefined,
       email: row.email,
     };
   },

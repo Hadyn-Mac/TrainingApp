@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { programHandler } from '../../../api/handlers';
 
-import type {
-  WorkoutProgramDto,
-} from '../../../models';
+import type { WorkoutProgramSummaryDto } from '../../../models';
 
 import type {
   ToastType,
@@ -15,7 +13,7 @@ interface UseProgramsProps {
 }
 
 export function usePrograms({ showToast }: UseProgramsProps) {
-  const [programs, setPrograms] = useState<WorkoutProgramDto[]>([]);
+  const [programs, setPrograms] = useState<WorkoutProgramSummaryDto[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

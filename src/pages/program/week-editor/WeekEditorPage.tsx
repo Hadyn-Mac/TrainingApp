@@ -12,7 +12,10 @@ import PageToolbar from "../../../components/common/PageToolbar";
 export default function WeekEditorPage() {
   const { showToast } = useToastContext();
   const navigate = useNavigate();
-  const { programId, programName, week, days, loading, addDay, deleteDay } = useWeekEditor({
+  const {
+    programId, programName, isTemplate, week, days, dayCompletion, loading, duplicatingDayIds,
+    addDay, duplicateDay, deleteDay,
+  } = useWeekEditor({
     showToast,
   });
 
@@ -43,9 +46,22 @@ export default function WeekEditorPage() {
               <ManagementCard
                 title={`Day ${day.dayNumber}`}
                 subtitle={
+                  <div className="d-flex flex-wrap gap-2">
                     <span className="exercise-count-badge badge rounded-pill bg-dark text-primary border border-secondary text-uppercase">
                       {day.exercises.length} Exercises
                     </span>
+                    {!isTemplate && dayCompletion[day.dayId]?.totalExercises > 0 && (
+                      <span className={`exercise-count-badge badge rounded-pill text-uppercase ${
+                        dayCompletion[day.dayId].completedExercises
+                          === dayCompletion[day.dayId].totalExercises
+                          ? 'text-bg-success'
+                          : 'text-bg-secondary'
+                      }`}>
+                        {dayCompletion[day.dayId].completedExercises}/
+                        {dayCompletion[day.dayId].totalExercises} complete
+                      </span>
+                    )}
+                  </div>
                 }
                 actions={
                   <>
@@ -60,6 +76,15 @@ export default function WeekEditorPage() {
                       }
                     >
                       Edit
+                    </Button>
+                    <Button
+                      variant="outline-secondary"
+                      size="sm"
+                      className="mobile-full"
+                      disabled={duplicatingDayIds.has(day.dayId)}
+                      onClick={() => duplicateDay(day.dayId)}
+                    >
+                      {duplicatingDayIds.has(day.dayId) ? 'Duplicating…' : 'Duplicate'}
                     </Button>
                     <DeleteButton
                       className="mobile-full"

@@ -15,13 +15,15 @@ export default function HomePage() {
   const latestProgram = [...trainingPrograms].sort(
     (left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt),
   )[0];
+  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
+  const displayName = fullName || user?.email?.split('@')[0] || 'athlete';
 
   return (
     <div className="app-page">
       <Container className="app-container dashboard-container">
         <div className="dashboard-hero mb-4">
           <p className="text-primary fw-bold mb-2">TRAINING DASHBOARD</p>
-          <h1 className="text-light mb-2">Welcome back, {user?.email?.split('@')[0]}</h1>
+          <h1 className="text-light mb-2">Welcome back, {displayName}</h1>
           <p className="text-muted mb-0">Pick up where you left off or build your next training block.</p>
         </div>
 

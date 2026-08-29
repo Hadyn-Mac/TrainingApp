@@ -1,5 +1,7 @@
 import type {
   CodesProgramStatusDto,
+  DuplicateProgramDayResultDto,
+  DuplicateProgramWeekResultDto,
   ProgramDayDto,
   ProgramDayExerciseActualDto,
   ProgramDayExerciseDto,
@@ -8,10 +10,11 @@ import type {
   ProgramWeekWithDaysDto,
   WorkoutProgramDetailDto,
   WorkoutProgramDto,
+  WorkoutProgramSummaryDto,
 } from '../../models';
 
 export type GetProgramStatusesResponse = CodesProgramStatusDto[];
-export type GetProgramsResponse = WorkoutProgramDto[];
+export type GetProgramsResponse = WorkoutProgramSummaryDto[];
 
 export interface ProgramIdRequest { programId: number }
 export interface WeekIdRequest { weekId: number }
@@ -49,8 +52,10 @@ export interface UpdateProgramRequest {
 
 export type GetWeeksResponse = ProgramWeekWithDaysDto[];
 export type CreateWeekResponse = ProgramWeekDto;
+export type DuplicateWeekResponse = DuplicateProgramWeekResultDto;
 export type GetDaysResponse = ProgramDayWithExercisesDto[];
 export type CreateDayResponse = ProgramDayDto;
+export type DuplicateDayResponse = DuplicateProgramDayResultDto;
 export type GetExercisesResponse = ProgramDayExerciseDto[];
 export type CreateExerciseResponse = ProgramDayExerciseDto;
 
@@ -77,9 +82,11 @@ export interface ProgramApi {
   deleteProgram(request: ProgramIdRequest): Promise<void>;
   getWeeks(request: ProgramIdRequest): Promise<GetWeeksResponse>;
   createWeek(request: ProgramIdRequest): Promise<CreateWeekResponse>;
+  duplicateWeek(request: WeekIdRequest): Promise<DuplicateWeekResponse>;
   deleteWeek(request: WeekIdRequest): Promise<void>;
   getDays(request: WeekIdRequest): Promise<GetDaysResponse>;
   createDay(request: WeekIdRequest): Promise<CreateDayResponse>;
+  duplicateDay(request: DayIdRequest): Promise<DuplicateDayResponse>;
   deleteDay(request: DayIdRequest): Promise<void>;
   getExercises(request: DayIdRequest): Promise<GetExercisesResponse>;
   createExercise(request: DayIdRequest): Promise<CreateExerciseResponse>;

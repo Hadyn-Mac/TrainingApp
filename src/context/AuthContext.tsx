@@ -7,6 +7,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
+  const userId = user?.id;
 
   useEffect(() => {
     let active = true;
@@ -54,14 +55,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
-    const userId = user.id;
+    if (!userId) return;
+    const profileUserId = userId;
     let active = true;
 
     async function loadProfile() {
       try {
-        const profile = await profileHandler.getProfile({ userId });
-        if (active) setRole(profile.role);
+        const profile = await profileHandler.getProfile({ userId: profileUserId });
+        if (active) {
+          setRole(profile.role);
+          setUser((currentUser) => {
+            if (!currentUser || currentUser.id !== profile.id) return currentUser;
+            if (
+              currentUser.firstName === profile.firstName
+              && currentUser.lastName === profile.lastName
+            ) {
+              return currentUser;
+            }
+            return {
+              ...currentUser,
+              firstName: profile.firstName,
+              lastName: profile.lastName,
+            };
+          });
+        }
       } catch {
         if (active) setRole('user');
       } finally {
@@ -75,7 +92,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [userId]);
 
   return (
     <AuthContext.Provider value={{ user, role, loading }}>
