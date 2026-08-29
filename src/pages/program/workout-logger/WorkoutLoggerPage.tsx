@@ -52,7 +52,7 @@ export default function WorkoutLoggerPage() {
                   bg={selectedWeek === week.weekId ? 'primary' : 'secondary'}
                   role="button"
                   tabIndex={0}
-                  style={{ cursor: 'pointer', padding: '10px 16px', fontSize: '0.9rem' }}
+                  className="workout-navigation-pill workout-navigation-pill-week"
                   onClick={() => setSelectedWeek(week.weekId)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') setSelectedWeek(week.weekId);
@@ -75,7 +75,7 @@ export default function WorkoutLoggerPage() {
                     bg={selectedDay === day.dayId ? 'primary' : 'secondary'}
                     role="button"
                     tabIndex={0}
-                    style={{ cursor: 'pointer', padding: '10px 16px', fontSize: '0.85rem' }}
+                    className="workout-navigation-pill workout-navigation-pill-day"
                     onClick={() => setSelectedDay(day.dayId)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' || event.key === ' ') setSelectedDay(day.dayId);

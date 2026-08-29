@@ -18,7 +18,7 @@ export default function AppToast({ message, type = 'success', onClose, delay = 3
   };
 
   return (
-    <ToastContainer position="bottom-end" className="p-3" style={{ zIndex: 9999 }}>
+    <ToastContainer position="bottom-end" className="app-toast-container p-3">
       <Toast show={Boolean(message)} onClose={onClose} delay={delay} autohide bg={type}>
         <Toast.Header>
           <strong className="me-auto">{icons[type]} {type.charAt(0).toUpperCase() + type.slice(1)}</strong>

@@ -8,16 +8,28 @@ import { useToastContext } from '../../../context/ToastContext';
 import ManagementCard from '../shared/ManagementCard';
 import ProgramStatusBadge from '../shared/ProgramStatusBadge';
 import { usePrograms } from '../shared/usePrograms';
+import type { WorkoutProgramDto } from '../../../models';
+import CopyTemplateModal from './CopyTemplateModal';
 
 type ProgramKind = 'all' | 'programs' | 'templates';
 
 export default function MyProgramsPage() {
   const navigate = useNavigate();
   const { showToast } = useToastContext();
-  const { programs, loading, deleteProgram } = usePrograms({ showToast });
+  const { programs, loading, deleteProgram, copyProgramTemplate } = usePrograms({ showToast });
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState<ProgramKind>('all');
   const [status, setStatus] = useState('all');
+  const [templateToCopy, setTemplateToCopy] = useState<WorkoutProgramDto | null>(null);
+
+  async function handleCopyTemplate(programName: string) {
+    if (!templateToCopy) return;
+    const copiedProgram = await copyProgramTemplate(templateToCopy.programId, programName);
+    if (!copiedProgram) return;
+
+    setTemplateToCopy(null);
+    navigate(`/myprograms/programEditor/${copiedProgram.programId}`);
+  }
 
   const statuses = useMemo(
     () => [...new Set(programs.map((program) => program.programStatusText))].sort(),
@@ -95,6 +107,16 @@ export default function MyProgramsPage() {
                   }
                   actions={
                     <>
+                      {program.isTemplate && (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="mobile-full"
+                          onClick={() => setTemplateToCopy(program)}
+                        >
+                          Use template
+                        </Button>
+                      )}
                       {!program.isTemplate && (
                         <Button
                           variant="primary"
@@ -150,6 +172,15 @@ export default function MyProgramsPage() {
               </Col>
             )}
           </Row>
+        )}
+
+        {templateToCopy && (
+          <CopyTemplateModal
+            key={templateToCopy.programId}
+            template={templateToCopy}
+            onClose={() => setTemplateToCopy(null)}
+            onCopy={handleCopyTemplate}
+          />
         )}
       </Container>
     </div>

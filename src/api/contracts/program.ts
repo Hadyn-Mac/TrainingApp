@@ -29,6 +29,17 @@ export interface CreateProgramRequest {
 
 export type CreateProgramResponse = WorkoutProgramDto;
 
+export interface CopyProgramTemplateRequest {
+  templateProgramId: number;
+  programName?: string;
+}
+
+export interface CopyProgramTemplateResponse {
+  programId: number;
+  programName: string;
+  sourceTemplateId: number;
+}
+
 export interface UpdateProgramRequest {
   programId: number;
   programName: string;
@@ -61,6 +72,7 @@ export interface ProgramApi {
   getPrograms(): Promise<GetProgramsResponse>;
   getProgram(request: ProgramIdRequest): Promise<GetProgramResponse>;
   createProgram(request: CreateProgramRequest): Promise<CreateProgramResponse>;
+  copyProgramTemplate(request: CopyProgramTemplateRequest): Promise<CopyProgramTemplateResponse>;
   updateProgram(request: UpdateProgramRequest): Promise<void>;
   deleteProgram(request: ProgramIdRequest): Promise<void>;
   getWeeks(request: ProgramIdRequest): Promise<GetWeeksResponse>;

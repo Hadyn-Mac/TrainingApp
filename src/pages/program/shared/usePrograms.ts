@@ -55,9 +55,28 @@ export function usePrograms({ showToast }: UseProgramsProps) {
     }
   }
 
+  async function copyProgramTemplate(templateProgramId: number, programName: string) {
+    try {
+      const copiedProgram = await programHandler.copyProgramTemplate({
+        templateProgramId,
+        programName,
+      });
+      showToast(`"${copiedProgram.programName}" is ready to use.`, 'success');
+      return copiedProgram;
+    } catch (error) {
+      console.error(error);
+      showToast(
+        error instanceof Error ? error.message : 'Failed to copy program template',
+        'danger',
+      );
+      return null;
+    }
+  }
+
   return {
     programs,
     loading,
     deleteProgram,
+    copyProgramTemplate,
   };
 }

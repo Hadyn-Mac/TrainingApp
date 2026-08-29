@@ -100,9 +100,14 @@ export default function HomePage() {
                       <Button variant="outline-secondary" onClick={() => navigate('/myprograms/programEditor')}>
                         Create new program
                       </Button>
+                      {templates.length > 0 && (
+                        <Button variant="outline-secondary" onClick={() => navigate('/myprograms')}>
+                          Create from template
+                        </Button>
+                      )}
                     </div>
                     <p className="text-muted small mt-auto mb-0 pt-4">
-                      Template copying will be available after its database procedure is added.
+                      Templates preserve your planned training structure without copying workout results.
                     </p>
                   </Card.Body>
                 </Card>

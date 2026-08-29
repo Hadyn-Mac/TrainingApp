@@ -43,10 +43,7 @@ export default function WeekEditorPage() {
               <ManagementCard
                 title={`Day ${day.dayNumber}`}
                 subtitle={
-                    <span
-                      className="badge rounded-pill bg-dark text-primary border border-secondary text-uppercase"
-                      style={{ fontSize: "10px", padding: "5px 10px" }}
-                    >
+                    <span className="exercise-count-badge badge rounded-pill bg-dark text-primary border border-secondary text-uppercase">
                       {day.exercises.length} Exercises
                     </span>
                 }
@@ -72,14 +69,7 @@ export default function WeekEditorPage() {
                   </>
                 }
               >
-                  <div
-                    className="overflow-y-auto pe-1 mb-3"
-                    style={{
-                      maxHeight: "160px",
-                      minHeight: "120px",
-                      scrollbarWidth: "thin",
-                    }}
-                  >
+                  <div className="day-exercise-list overflow-y-auto pe-1 mb-3">
                     {day.exercises.length > 0 ? (
                       day.exercises.map((ex, idx) => (
                         <div
@@ -89,10 +79,7 @@ export default function WeekEditorPage() {
                           <p className="text-white fw-bold mb-0 small text-truncate">
                             {ex.workoutName}
                           </p>
-                          <p
-                            className="text-muted mb-0"
-                            style={{ fontSize: "11px" }}
-                          >
+                          <p className="day-exercise-summary text-muted mb-0">
                             {ex.setAmount}x{ex.repAmount} @ RPE {ex.rpe} /{" "}
                             {ex.weightPercent}%
                           </p>
@@ -110,7 +97,7 @@ export default function WeekEditorPage() {
 
           {/* "Add Day" Dotted Card */}
           <Col lg={3} sm={6} xs={12}>
-            <AddActionCard label="Add day" onAdd={addDay} minHeight={250} />
+            <AddActionCard label="Add day" onAdd={addDay} size="tall" />
           </Col>
         </Row>
       </Container>

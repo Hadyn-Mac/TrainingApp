@@ -2,6 +2,7 @@ import { apiBackend } from '../backend';
 import { handleApiCall } from '../errors';
 import type {
   ActualIdRequest,
+  CopyProgramTemplateRequest,
   CreateProgramRequest,
   DayIdRequest,
   ExerciseIdRequest,
@@ -26,6 +27,11 @@ export const programHandler = {
     call(() => apiBackend.program.getProgram(request), 'Unable to load the program.'),
   createProgram: (request: CreateProgramRequest) =>
     call(() => apiBackend.program.createProgram(request), 'Unable to create the program.'),
+  copyProgramTemplate: (request: CopyProgramTemplateRequest) =>
+    call(
+      () => apiBackend.program.copyProgramTemplate(request),
+      'Unable to create a program from this template.',
+    ),
   updateProgram: (request: UpdateProgramRequest) =>
     call(() => apiBackend.program.updateProgram(request), 'Unable to update the program.'),
   deleteProgram: (request: ProgramIdRequest) =>

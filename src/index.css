@@ -24,6 +24,24 @@ body {
   color: var(--app-text-primary);
 }
 
+.app-initializing {
+  background-color: var(--app-bg);
+  min-height: 100vh;
+}
+
+.page-loader {
+  align-items: center;
+  background-color: var(--app-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - 56px);
+}
+
+.app-toast-container {
+  z-index: 9999;
+}
+
 .app-page {
   background-color: var(--app-bg);
   min-height: calc(100vh - 56px);
@@ -225,14 +243,6 @@ body {
   background-color: var(--app-surface-raised) !important;
 }
 
-.table-striped tbody tr:nth-of-type(odd) td {
-  background-color: var(--app-surface-raised) !important;
-}
-
-.table-bordered {
-  border: 1px solid var(--app-border) !important;
-}
-
 .modal-content {
   background-color: var(--app-surface) !important;
   border-color: var(--app-border) !important;
@@ -277,7 +287,7 @@ body {
   color: var(--app-text-primary) !important;
 }
 
-.nav-link.active, .navbar-brand.active {
+.nav-link.active {
   color: var(--app-accent) !important;
   font-weight: 500;
 }
@@ -296,6 +306,29 @@ body {
 .clickable-card:hover {
   border-color: var(--app-accent) !important;
   background-color: rgba(106, 191, 0, 0.05) !important;
+}
+
+.add-action-card-medium {
+  min-height: 160px;
+}
+
+.add-action-card-tall {
+  min-height: 250px;
+}
+
+.exercise-count-badge {
+  font-size: 0.625rem;
+  padding: 0.3125rem 0.625rem;
+}
+
+.day-exercise-list {
+  max-height: 160px;
+  min-height: 120px;
+  scrollbar-width: thin;
+}
+
+.day-exercise-summary {
+  font-size: 0.6875rem;
 }
 
 .app-breadcrumbs .breadcrumb {
@@ -386,6 +419,19 @@ body {
   z-index: 10;
 }
 
+.workout-navigation-pill {
+  cursor: pointer;
+  padding: 0.625rem 1rem;
+}
+
+.workout-navigation-pill-week {
+  font-size: 0.9rem;
+}
+
+.workout-navigation-pill-day {
+  font-size: 0.85rem;
+}
+
 .session-progress-card,
 .prescription-panel {
   background-color: rgba(255, 255, 255, 0.025);
@@ -465,12 +511,6 @@ input::-webkit-inner-spin-button {
 
 input[type=number] {
   -moz-appearance: textfield; /* Firefox */
-}
-
-/* Ensure numeric fields stay centered and clean */
-.form-control.no-spinner {
-  text-align: center;
-  -moz-appearance: textfield;
 }
 
 @media (max-width: 575.98px) {

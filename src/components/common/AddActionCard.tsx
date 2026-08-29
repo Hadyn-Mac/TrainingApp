@@ -4,14 +4,14 @@ import { Card } from 'react-bootstrap';
 interface AddActionCardProps {
   label: string;
   onAdd: () => void;
-  minHeight?: number;
+  size?: 'medium' | 'tall';
   compact?: boolean;
 }
 
 export default function AddActionCard({
   label,
   onAdd,
-  minHeight,
+  size,
   compact = false,
 }: AddActionCardProps) {
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -28,8 +28,7 @@ export default function AddActionCard({
       aria-label={label}
       onClick={onAdd}
       onKeyDown={handleKeyDown}
-      className="h-100 border-dashed clickable-card bg-transparent"
-      style={minHeight ? { minHeight: `${minHeight}px` } : undefined}
+      className={`h-100 border-dashed clickable-card bg-transparent${size ? ` add-action-card-${size}` : ''}`}
     >
       <Card.Body
         className={

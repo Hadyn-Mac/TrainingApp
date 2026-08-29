@@ -1,6 +1,7 @@
 import { supabase } from '../../../lib/supabaseClient';
 import type {
   ProgramApi,
+  CopyProgramTemplateResponse,
   CreateActualSetResponse,
   CreateDayResponse,
   CreateExerciseResponse,
@@ -123,6 +124,18 @@ export const supabaseProgramApi: ProgramApi = {
     const program = rows(data)[0];
     if (!program) throw new Error('Program creation returned no program.');
     return mapProgram(program);
+  },
+
+  async copyProgramTemplate({ templateProgramId, programName }) {
+    const { data, error } = await supabase.rpc('copy_program_template', {
+      p_template_program_id: templateProgramId,
+      p_program_name: programName?.trim() || null,
+    });
+    if (error) throw error;
+    if (!data || typeof data !== 'object' || !('programId' in data)) {
+      throw new Error('Template copy returned no program.');
+    }
+    return data as unknown as CopyProgramTemplateResponse;
   },
 
   async updateProgram({ programId, programName, isTemplate, programStatusCode }) {

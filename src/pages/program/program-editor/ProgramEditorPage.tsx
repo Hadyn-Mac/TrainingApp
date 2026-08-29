@@ -175,7 +175,7 @@ export default function ProgramEditorPage() {
           ))}
 
           <Col xl={3} lg={4} sm={6} xs={12}>
-            <AddActionCard label="Add week" onAdd={addWeek} minHeight={160} />
+            <AddActionCard label="Add week" onAdd={addWeek} size="medium" />
           </Col>
         </Row>
       </Container>

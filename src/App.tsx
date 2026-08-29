@@ -27,14 +27,7 @@ export default function App() {
   const { user, role, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div
-        style={{
-          backgroundColor: "var(--app-bg)",
-          minHeight: "100vh",
-        }}
-      />
-    );
+    return <div className="app-initializing" />;
   }
 
   return (
