@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import type { FormEvent } from "react";
 import { Form, Button, Card, Spinner } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { registerUser } from "../../api/auth";
+import { authHandler } from "../../api/handlers";
 import { validateForm, clearFieldError } from "../../hooks/useValidation";
 
 export default function CreateAccountPage() {
@@ -21,7 +21,7 @@ export default function CreateAccountPage() {
     setLoading(true);
     setStatus(null);
     try {
-      await registerUser({ firstName, lastName, email, password });
+      await authHandler.register({ firstName, lastName, email, password });
       setStatus("Account created! Check your email to confirm.");
     } catch (error) {
       const message =

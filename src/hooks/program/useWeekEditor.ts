@@ -1,4 +1,5 @@
 import {
+    useCallback,
     useEffect,
     useRef,
     useState,
@@ -11,7 +12,7 @@ import type {
     ProgramWeekDto,
 } from '../../models/program';
 
-import * as programApi from '../../api/program';
+import { programHandler } from '../../api/handlers';
 
 interface UseWeekEditorProps {
     showToast: (
@@ -40,30 +41,16 @@ export function useWeekEditor({
     const initializedRef =
         useRef(false);
 
-    useEffect(() => {
-
-        if (initializedRef.current) return;
-
-        initializedRef.current = true;
-
-        if (weekId) {
-            loadWeek(Number(weekId));
-        }
-
-    }, []);
-
-    async function loadWeek(
+    const loadWeek = useCallback(async (
         weekId: number
-    ) {
+    ) => {
 
         try {
 
             setLoading(true);
 
             const weeks =
-                await programApi.getWeeks(
-                    Number(programId)
-                );
+                await programHandler.getWeeks({ programId: Number(programId) });
 
             const selectedWeek =
                 weeks.find(
@@ -73,9 +60,7 @@ export function useWeekEditor({
             setWeek(selectedWeek);
 
             const existingDays =
-                await programApi.getDays(
-                    weekId
-                );
+                await programHandler.getDays({ weekId });
 
             setDays(existingDays);
 
@@ -92,13 +77,39 @@ export function useWeekEditor({
 
             setLoading(false);
         }
-    }
+    }, [programId, showToast]);
+
+    useEffect(() => {
+        if (initializedRef.current) return;
+        initializedRef.current = true;
+
+        if (!weekId) return;
+
+        async function initializeWeek() {
+            try {
+                const id = Number(weekId);
+                const [weeks, existingDays] = await Promise.all([
+                    programHandler.getWeeks({ programId: Number(programId) }),
+                    programHandler.getDays({ weekId: id }),
+                ]);
+                setWeek(weeks.find((candidate) => candidate.weekId === id) ?? null);
+                setDays(existingDays);
+            } catch (error) {
+                console.error(error);
+                showToast('Failed to load week.', 'danger');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        void initializeWeek();
+    }, [programId, showToast, weekId]);
 
     async function addDay() {
         if (!week) return;
 
         try {
-            const newDay = await programApi.createDay(week.weekId);
+            const newDay = await programHandler.createDay({ weekId: week.weekId });
 
             // Manually spread the newDay and add the missing exercises property
             setDays(prev => [
@@ -120,7 +131,7 @@ export function useWeekEditor({
     async function deleteDay(dayId: number) {
         try {
             // 1. Delete the record from the database
-            await programApi.deleteDay(dayId);
+            await programHandler.deleteDay({ dayId });
 
             // 2. Re-fetch the data from the server.
             // The DB Trigger has already shifted the day_numbers.

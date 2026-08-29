@@ -1,62 +1,85 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { supabase } from '../lib/supabaseClient';
-import { getProfile } from '../api/profile';
+import { useEffect, useState } from 'react';
+import { authHandler, profileHandler } from '../api/handlers';
 import type { CurrentUser, UserRole } from '../models/user';
-
-interface AuthContextType {
-  user: CurrentUser | null;
-  role: UserRole | null;
-  loading: boolean;
-}
-
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  role: null,
-  loading: true
-});
+import { AuthContext } from './AuthContextValue';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [role, setRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
 
-  async function loadUser(supabaseUser: any) {
-    try {
-      const profile = await getProfile(supabaseUser.id);
-      setUser({ id: supabaseUser.id, email: supabaseUser.email! });
-      setRole(profile.role);
-    } catch {
-      setUser({ id: supabaseUser.id, email: supabaseUser.email! });
-      setRole('user');
-    }
-  }
-
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user) {
-        loadUser(data.session.user).finally(() => setLoading(false));
-      } else {
-        setLoading(false);
-      }
-    });
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
 
-    supabase.auth.onAuthStateChange((_e, session) => {
-      if (session?.user) {
-        loadUser(session.user);
-      } else {
+    async function initializeAuth() {
+      try {
+        const sessionUser = await authHandler.getSessionUser();
+        if (!active) return;
+
+        setUser(sessionUser);
+        if (!sessionUser) {
+          setRole(null);
+          setLoading(false);
+        }
+      } catch {
+        if (!active) return;
+
         setUser(null);
         setRole(null);
+        setLoading(false);
       }
-    });
+
+      if (!active) return;
+
+      // Register only after session initialization releases Supabase's auth lock.
+      unsubscribe = authHandler.onAuthStateChange((authenticatedUser) => {
+        setUser(authenticatedUser);
+
+        if (authenticatedUser) {
+          setLoading(true);
+        } else {
+          setRole(null);
+          setLoading(false);
+        }
+      });
+    }
+
+    void initializeAuth();
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const userId = user.id;
+    let active = true;
+
+    async function loadProfile() {
+      try {
+        const profile = await profileHandler.getProfile({ userId });
+        if (active) setRole(profile.role);
+      } catch {
+        if (active) setRole('user');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    // Effects run after the auth callback returns, so this request cannot hold its lock.
+    void loadProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   return (
     <AuthContext.Provider value={{ user, role, loading }}>
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuthContext() {
-  return useContext(AuthContext);
 }

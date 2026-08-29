@@ -1,143 +1,124 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { programHandler, workoutHandler } from '../../api/handlers';
 import type {
-    ProgramDayDto,
-    ProgramDayExerciseDto,
-} from '../../models/program';
-import type { CodesWorkoutDto, CodesWorkoutTypeDto } from '../../models';
-
-import * as programApi from '../../api/program';
-import * as workoutApi from '../../api/workout'; // Assuming your new API is here
+  CodesWorkoutDto,
+  CodesWorkoutTypeDto,
+  ProgramDayDto,
+  ProgramDayExerciseDto,
+} from '../../models';
 
 interface UseDayEditorProps {
-    showToast: (
-        message: string,
-        variant?: 'success' | 'danger' | 'warning' | 'info'
-    ) => void;
+  showToast: (
+    message: string,
+    variant?: 'success' | 'danger' | 'warning' | 'info',
+  ) => void;
 }
 
 export function useDayEditor({ showToast }: UseDayEditorProps) {
-    const { weekId, dayId } = useParams();
+  const { weekId, dayId } = useParams();
+  const [day, setDay] = useState<ProgramDayDto | null>(null);
+  const [exercises, setExercises] = useState<ProgramDayExerciseDto[]>([]);
+  const [workoutTypes, setWorkoutTypes] = useState<CodesWorkoutTypeDto[]>([]);
+  const [availableWorkouts, setAvailableWorkouts] = useState<Record<number, CodesWorkoutDto[]>>({});
+  const [loading, setLoading] = useState(true);
+  const initializedRef = useRef(false);
+  const loadedTypeCodesRef = useRef(new Set<number>());
 
-    // Data States
-    const [day, setDay] = useState<ProgramDayDto | null>(null);
-    const [exercises, setExercises] = useState<ProgramDayExerciseDto[]>([]);
+  const fetchWorkoutsForType = useCallback(async (typeCode: number) => {
+    if (loadedTypeCodesRef.current.has(typeCode)) return;
 
-    // Lookup States for Dropdowns
-    const [workoutTypes, setWorkoutTypes] = useState<CodesWorkoutTypeDto[]>([]);
-    // Map of typeCode -> Workouts to avoid redundant API calls if you want, 
-    // or just fetch on the fly.
-    const [availableWorkouts, setAvailableWorkouts] = useState<Record<number, CodesWorkoutDto[]>>({});
-
-    const [loading, setLoading] = useState(true);
-    const initializedRef = useRef(false);
-
-    useEffect(() => {
-        if (initializedRef.current) return;
-        initializedRef.current = true;
-
-        if (dayId) {
-            initData(Number(dayId));
-        }
-    }, [dayId]);
-
-    async function initData(id: number) {
-        try {
-            setLoading(true);
-
-            // 1. Load Day and Exercises
-            const days = await programApi.getDays(Number(weekId));
-            const selectedDay = days.find(d => d.dayId === id) ?? null;
-            setDay(selectedDay);
-
-            const existingExercises = await programApi.getExercises(id);
-            setExercises(existingExercises);
-
-            // 2. Load Lookup Data (Workout Types)
-            const types = await workoutApi.getWorkoutTypes();
-            setWorkoutTypes(types);
-
-            // 3. Pre-fetch workouts for any exercises already on the page
-            const typeCodes = [...new Set(existingExercises.map(ex => ex.workoutTypeCode).filter(Boolean))];
-            for (const code of typeCodes) {
-                await fetchWorkoutsForType(code as number);
-            }
-
-        } catch (error) {
-            console.error(error);
-            showToast('Failed to load day editor data.', 'danger');
-        } finally {
-            setLoading(false);
-        }
+    try {
+      const workouts = await workoutHandler.getWorkoutsByType({ typeCode });
+      loadedTypeCodesRef.current.add(typeCode);
+      setAvailableWorkouts((current) => ({ ...current, [typeCode]: workouts }));
+    } catch {
+      showToast('Failed to load workouts for this category.', 'warning');
     }
+  }, [showToast]);
 
-    async function fetchWorkoutsForType(typeCode: number) {
-        // Don't re-fetch if we already have them in our local record
-        if (availableWorkouts[typeCode]) return;
+  const initialize = useCallback(async (id: number) => {
+    try {
+      const [days, existingExercises, types] = await Promise.all([
+        programHandler.getDays({ weekId: Number(weekId) }),
+        programHandler.getExercises({ dayId: id }),
+        workoutHandler.getWorkoutTypes(),
+      ]);
 
-        try {
-            const workouts = await workoutApi.getWorkoutsByType(typeCode);
-            setAvailableWorkouts(prev => ({
-                ...prev,
-                [typeCode]: workouts
-            }));
-        } catch (err) {
-            showToast('Failed to load workouts for this category.', 'warning');
-        }
+      setDay(days.find((candidate) => candidate.dayId === id) ?? null);
+      setExercises(existingExercises);
+      setWorkoutTypes(types);
+
+      const typeCodes = [...new Set(
+        existingExercises
+          .map((exercise) => exercise.workoutTypeCode)
+          .filter((code): code is number => code !== null),
+      )];
+      await Promise.all(typeCodes.map(fetchWorkoutsForType));
+    } catch (error) {
+      console.error(error);
+      showToast('Failed to load day editor data.', 'danger');
+    } finally {
+      setLoading(false);
     }
+  }, [fetchWorkoutsForType, showToast, weekId]);
 
-    async function addExercise() {
-        if (!day) return;
-        try {
-            const newExercise = await programApi.createExercise(day.dayId);
+  useEffect(() => {
+    if (initializedRef.current || !dayId) return;
+    initializedRef.current = true;
+    void initialize(Number(dayId));
+  }, [dayId, initialize]);
 
-            setExercises(prev => [...prev, newExercise]);
-            showToast('Exercise added.', 'success');
-        } catch (err) {
-            showToast('Failed to add exercise.', 'danger');
-        }
+  async function addExercise() {
+    if (!day) return;
+    try {
+      const newExercise = await programHandler.createExercise({ dayId: day.dayId });
+      setExercises((current) => [...current, newExercise]);
+      showToast('Exercise added.', 'success');
+    } catch {
+      showToast('Failed to add exercise.', 'danger');
     }
+  }
 
-    async function handleTypeChange(exerciseId: number, typeCode: number) {
-        // Fetch workouts for the new type
-        await fetchWorkoutsForType(typeCode);
+  async function handleTypeChange(exerciseId: number, typeCode: number) {
+    await fetchWorkoutsForType(typeCode);
+    setExercises((current) => current.map((exercise) =>
+      exercise.exerciseId === exerciseId
+        ? { ...exercise, workoutTypeCode: typeCode, workoutCode: null }
+        : exercise,
+    ));
+  }
 
-        // Update local state (reset workoutCode since the type changed)
-        setExercises(prev => prev.map(ex =>
-            ex.exerciseId === exerciseId
-                ? { ...ex, workoutTypeCode: typeCode, workoutCode: null }
-                : ex
-        ));
+  async function updateExercise(exercise: ProgramDayExerciseDto) {
+    try {
+      await programHandler.updateExercise({ exercise });
+      setExercises((current) => current.map((item) =>
+        item.exerciseId === exercise.exerciseId ? exercise : item,
+      ));
+    } catch {
+      showToast('Failed to save changes.', 'danger');
     }
+  }
 
-    async function updateExercise(exercise: ProgramDayExerciseDto) {
-        try {
-            await programApi.updateExercise(exercise);
-            setExercises(prev => prev.map(ex => ex.exerciseId === exercise.exerciseId ? exercise : ex));
-        } catch (err) {
-            showToast('Failed to save changes.', 'danger');
-        }
+  async function deleteExercise(exerciseId: number) {
+    try {
+      await programHandler.deleteExercise({ exerciseId });
+      setExercises((current) => current.filter((exercise) => exercise.exerciseId !== exerciseId));
+      showToast('Exercise deleted.', 'success');
+    } catch {
+      showToast('Failed to delete exercise.', 'danger');
     }
+  }
 
-    async function deleteExercise(exerciseId: number) {
-        try {
-            await programApi.deleteExercise(exerciseId);
-            setExercises(prev => prev.filter(ex => ex.exerciseId !== exerciseId));
-            showToast('Exercise deleted.', 'success');
-        } catch (err) {
-            showToast('Failed to delete exercise.', 'danger');
-        }
-    }
-
-    return {
-        day,
-        exercises,
-        workoutTypes,
-        availableWorkouts, // Used by the UI to populate the second dropdown
-        loading,
-        addExercise,
-        updateExercise,
-        deleteExercise,
-        handleTypeChange
-    };
+  return {
+    day,
+    exercises,
+    workoutTypes,
+    availableWorkouts,
+    loading,
+    addExercise,
+    updateExercise,
+    deleteExercise,
+    handleTypeChange,
+  };
 }

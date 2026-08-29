@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import type { FormEvent } from "react";
 import { Form, Button, Card, Spinner } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { updatePassword } from "../../api/auth";
+import { authHandler } from "../../api/handlers";
 import { validateForm, clearFieldError } from "../../hooks/useValidation";
 
 export default function ResetPasswordPage() {
@@ -23,7 +23,7 @@ export default function ResetPasswordPage() {
     setLoading(true);
     setStatus(null);
     try {
-      await updatePassword(password);
+      await authHandler.updatePassword({ password });
       setStatus("Password updated! Redirecting to sign in...");
       setTimeout(() => navigate("/login"), 1500);
     } catch (error) {

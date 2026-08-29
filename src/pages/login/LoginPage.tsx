@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import type { FormEvent } from "react";
 import { Form, Button, Card, Spinner } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { loginUser } from "../../api/auth";
+import { authHandler } from "../../api/handlers";
 import { validateForm, clearFieldError } from "../../hooks/useValidation";
 
 export default function LoginPage() {
@@ -19,7 +19,7 @@ export default function LoginPage() {
     setLoading(true);
     setStatus(null);
     try {
-      await loginUser({ email, password });
+      await authHandler.login({ email, password });
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Login failed");
     } finally {

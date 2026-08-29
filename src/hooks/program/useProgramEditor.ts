@@ -1,298 +1,161 @@
-// hooks/program/useProgramEditor.ts
-
-import {
-    useEffect,
-    useRef,
-    useState,
-} from 'react';
-
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-
-import {
-    type WorkoutProgramDto,
-    type ProgramWeekWithDaysDto,
-    type CodesProgramStatusDto,
-} from '../../models/program';
-
-import * as programApi from '../../api/program';
+import { programHandler } from '../../api/handlers';
+import type {
+  CodesProgramStatusDto,
+  ProgramWeekWithDaysDto,
+  WorkoutProgramDto,
+} from '../../models';
 
 interface UseProgramEditorProps {
-    showToast: (
-        message: string,
-        variant?: 'success' | 'danger' | 'warning' | 'info'
-    ) => void;
+  showToast: (
+    message: string,
+    variant?: 'success' | 'danger' | 'warning' | 'info',
+  ) => void;
 }
 
-export function useProgramEditor({
-    showToast,
-}: UseProgramEditorProps) {
+export function useProgramEditor({ showToast }: UseProgramEditorProps) {
+  const { programId } = useParams();
+  const [codesProgramStatus, setCodesProgramStatus] = useState<CodesProgramStatusDto[]>([]);
+  const [program, setProgram] = useState<WorkoutProgramDto | null>(null);
+  const [weeks, setWeeks] = useState<ProgramWeekWithDaysDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [programName, setProgramName] = useState('');
+  const [isTemplate, setIsTemplate] = useState(false);
+  const [statusCode, setStatusCode] = useState(1);
+  const createProgramPromiseRef = useRef<Promise<WorkoutProgramDto> | null>(null);
 
-    const { programId } = useParams();
+  function applyProgram(loadedProgram: WorkoutProgramDto) {
+    setProgram(loadedProgram);
+    setProgramName(loadedProgram.programName);
+    setIsTemplate(loadedProgram.isTemplate);
+    setStatusCode(loadedProgram.programStatusCode);
+  }
 
-    const [codesProgramStatus, setCodesProgramStatus] =
-        useState<CodesProgramStatusDto[]>([]);
+  useEffect(() => {
+    let active = true;
 
-    const [program, setProgram] =
-        useState<WorkoutProgramDto | null>(null);
+    async function initialize() {
+      try {
+        const statuses = await programHandler.getProgramStatuses();
+        if (active) setCodesProgramStatus(statuses);
+      } catch (error) {
+        if (active) {
+          showToast(
+            error instanceof Error ? error.message : 'Failed to load program statuses',
+            'danger',
+          );
+        }
+      }
 
-    const [weeks, setWeeks] =
-        useState<ProgramWeekWithDaysDto[]>([]);
-
-    const [loading, setLoading] =
-        useState(true);
-
-    const initializedRef =
-        useRef(false);
-
-    // ── Editable Form State ─────────────────────────────
-
-    const [programName, setProgramName] =
-        useState('');
-
-    const [isTemplate, setIsTemplate] =
-        useState(false);
-
-    const [statusCode, setStatusCode] =
-        useState(1);
-
-    // ── Initial Load ────────────────────────────────────
-
-    useEffect(() => {
-
-        if (initializedRef.current) return;
-
-        initializedRef.current = true;
-
+      try {
         if (programId) {
-
-            loadProgram(Number(programId));
-
+          const id = Number(programId);
+          const [loadedProgram, loadedWeeks] = await Promise.all([
+            programHandler.getProgram({ programId: id }),
+            programHandler.getWeeks({ programId: id }),
+          ]);
+          if (!active) return;
+          applyProgram(loadedProgram);
+          setWeeks(loadedWeeks);
         } else {
-
-            initializeProgram();
+          createProgramPromiseRef.current ??=
+            programHandler.createProgram({ programName: 'New Program' });
+          const newProgram = await createProgramPromiseRef.current;
+          if (!active) return;
+          applyProgram(newProgram);
+          showToast('Program created successfully.', 'success');
         }
-
-    }, []);
-
-    // ── Sync Form State When Program Loads ─────────────
-
-    useEffect(() => {
-
-        if (!program) return;
-
-        setProgramName(program.programName);
-
-        setIsTemplate(program.isTemplate);
-
-        setStatusCode(program.programStatusCode);
-
-    }, [program]);
-
-    // __ Status ___________________________
-    async function loadProgramStatus() {
-        try {
-            setLoading(true);
-
-            const data = await programApi.getProgramStatuses();
-
-            setCodesProgramStatus(data);
-
-
-        } catch (err) {
-
-            showToast(
-                err instanceof Error
-                    ? err.message
-                    : 'Failed to load workout types',
-                'danger'
-            );
-
-        } finally {
-            setLoading(false);
+      } catch (error) {
+        console.error(error);
+        if (active) {
+          showToast(programId ? 'Failed to load program.' : 'Failed to create program.', 'danger');
         }
+      } finally {
+        if (active) setLoading(false);
+      }
     }
 
-    useEffect(() => {
-        loadProgramStatus();
-    }, []);
-
-
-    // ── Create Program ──────────────────────────────────
-
-    async function initializeProgram() {
-
-        try {
-
-            setLoading(true);
-
-            const newProgram =
-                await programApi.createProgram(
-                    'New Program'
-                );
-
-            setProgram(newProgram);
-
-            showToast(
-                'Program created successfully.',
-                'success'
-            );
-
-        } catch (err) {
-
-            console.error(err);
-
-            showToast(
-                'Failed to create program.',
-                'danger'
-            );
-
-        } finally {
-
-            setLoading(false);
-        }
-    }
-
-    // ── Load Existing Program ───────────────────────────
-
-    async function loadProgram(programId: number) {
-        try {
-            setLoading(true);
-
-            const existingProgram = await programApi.getProgramById(programId);
-            setProgram(existingProgram);
-
-            // Get the weeks (which now include the nested days from your API)
-            const existingWeeks = await programApi.getWeeks(programId);
-
-            // DO NOT map over them to reset days to []. Just set the data.
-            setWeeks(existingWeeks);
-
-        } catch (err) {
-            console.error(err);
-            showToast('Failed to load program.', 'danger');
-        } finally {
-            setLoading(false);
-        }
-    }
-
-    // ── Update Program ─────────────────────────────────
-
-    async function updateProgram() {
-
-        if (
-            !programName.trim() ||
-            !program
-        ) {
-            return;
-        }
-
-        try {
-
-            await programApi.updateProgram(
-                program.programId,
-                programName,
-                isTemplate,
-                statusCode
-            );
-
-            loadProgram(program.programId);
-
-            showToast(
-                'Program updated successfully.',
-                'success'
-            );
-
-        } catch (err) {
-
-            console.error(err);
-
-            showToast(
-                'Failed to update program.',
-                'danger'
-            );
-        }
-    }
-
-    // ── Weeks ───────────────────────────────────────────
-
-    async function addWeek() {
-
-        if (!program) return;
-
-        try {
-
-            const newWeek =
-                await programApi.createWeek(
-                    program.programId
-                );
-
-            setWeeks(prev => [
-                ...prev,
-                {
-                    ...newWeek,
-                    days: [],
-                },
-            ]);
-
-            showToast(
-                'Week added successfully.',
-                'success'
-            );
-
-        } catch (err) {
-
-            console.error(err);
-
-            showToast(
-                'Failed to add week.',
-                'danger'
-            );
-        }
-    }
-
-    async function deleteWeek(weekId: number) {
-        if (!program) return;
-
-        try {
-            await programApi.deleteWeek(weekId);
-
-            // Instead of just filtering, we RE-LOAD from the source of truth
-            // This ensures Week 3 becomes Week 2 visually immediately.
-            await loadProgram(program.programId);
-
-            showToast(
-                'Week deleted and program reordered.',
-                'success'
-            );
-
-        } catch (err) {
-            console.error(err);
-            showToast('Failed to delete week.', 'danger');
-        }
-    }
-
-    return {
-        // Data
-        program,
-        weeks,
-        loading,
-
-        // Form State
-        programName,
-        setProgramName,
-
-        codesProgramStatus,
-
-        isTemplate,
-        setIsTemplate,
-
-        statusCode,
-        setStatusCode,
-
-        // Actions
-        updateProgram,
-
-        addWeek,
-        deleteWeek,
+    void initialize();
+    return () => {
+      active = false;
     };
+  }, [programId, showToast]);
+
+  async function loadProgram(id: number) {
+    try {
+      setLoading(true);
+      const [loadedProgram, loadedWeeks] = await Promise.all([
+        programHandler.getProgram({ programId: id }),
+        programHandler.getWeeks({ programId: id }),
+      ]);
+      applyProgram(loadedProgram);
+      setWeeks(loadedWeeks);
+    } catch (error) {
+      console.error(error);
+      showToast('Failed to load program.', 'danger');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function updateProgram() {
+    if (!programName.trim() || !program) return;
+
+    try {
+      await programHandler.updateProgram({
+        programId: program.programId,
+        programName,
+        isTemplate,
+        programStatusCode: statusCode,
+      });
+      await loadProgram(program.programId);
+      showToast('Program updated successfully.', 'success');
+    } catch (error) {
+      console.error(error);
+      showToast('Failed to update program.', 'danger');
+    }
+  }
+
+  async function addWeek() {
+    if (!program) return;
+
+    try {
+      const newWeek = await programHandler.createWeek({ programId: program.programId });
+      setWeeks((currentWeeks) => [...currentWeeks, { ...newWeek, days: [] }]);
+      showToast('Week added successfully.', 'success');
+    } catch (error) {
+      console.error(error);
+      showToast('Failed to add week.', 'danger');
+    }
+  }
+
+  async function deleteWeek(weekId: number) {
+    if (!program) return;
+
+    try {
+      await programHandler.deleteWeek({ weekId });
+      await loadProgram(program.programId);
+      showToast('Week deleted and program reordered.', 'success');
+    } catch (error) {
+      console.error(error);
+      showToast('Failed to delete week.', 'danger');
+    }
+  }
+
+  return {
+    program,
+    weeks,
+    loading,
+    programName,
+    setProgramName,
+    codesProgramStatus,
+    isTemplate,
+    setIsTemplate,
+    statusCode,
+    setStatusCode,
+    updateProgram,
+    addWeek,
+    deleteWeek,
+  };
 }

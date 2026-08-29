@@ -11,6 +11,7 @@ import PageLoader from "../../components/common/PageLoader";
 import { useToastContext } from "../../context/ToastContext";
 
 import { useMyPrograms } from "../../hooks/program/useMyPrograms";
+import ManagementCard from "../../components/program/ManagementCard";
 
 export default function MyProgramsPage() {
   const navigate = useNavigate();
@@ -49,17 +50,12 @@ export default function MyProgramsPage() {
         <Row className="g-4">
           {programs.map((program) => (
             <Col key={program.programId} xl={3} lg={4} sm={6} xs={12}>
-              <Card className="h-100 p-3">
-                <Card.Body className="d-flex flex-column">
-                  <div className="mb-3">
-                    <h5 className="text-light mb-1">{program.programName}</h5>
-
-                    <p className="text-muted mb-0">
-                      {program.programStatusText}
-                    </p>
-                  </div>
-
-                  <div className="d-flex flex-column flex-sm-row gap-2 mt-auto">
+              <ManagementCard
+                className="p-3"
+                title={program.programName}
+                subtitle={program.programStatusText}
+                actions={
+                  <>
                     <Button
                       variant="outline-secondary"
                       size="sm"
@@ -90,9 +86,9 @@ export default function MyProgramsPage() {
                     >
                       Log workout
                     </Button>
-                  </div>
-                </Card.Body>
-              </Card>
+                  </>
+                }
+              />
             </Col>
           ))}
 

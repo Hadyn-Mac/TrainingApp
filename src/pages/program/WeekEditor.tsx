@@ -1,9 +1,11 @@
-import { Button, Card, Col, Container, Row } from "react-bootstrap";
+import { Button, Col, Container, Row } from "react-bootstrap";
 import DeleteButton from "../../components/common/DeleteButton";
 import PageLoader from "../../components/common/PageLoader";
 import { useToastContext } from "../../context/ToastContext";
 import { useWeekEditor } from "../../hooks/program/useWeekEditor";
 import { useNavigate } from "react-router-dom";
+import AddActionCard from "../../components/program/AddActionCard";
+import ManagementCard from "../../components/program/ManagementCard";
 
 export default function WeekEditorPage() {
   const { showToast } = useToastContext();
@@ -43,24 +45,40 @@ export default function WeekEditorPage() {
         <Row className="g-3">
           {days.map((day) => (
             <Col key={day.dayId} lg={3} sm={6} xs={12}>
-              <Card className="h-100 bg-dark border-secondary shadow-sm">
-                <Card.Body className="d-flex flex-column">
-                  {/* Card Header with Theme Green Badge */}
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-                    <h6 className="text-light fw-bold mb-0">
-                      Day {day.dayNumber}
-                    </h6>
+              <ManagementCard
+                title={`Day ${day.dayNumber}`}
+                subtitle={
                     <span
                       className="badge rounded-pill bg-dark text-primary border border-secondary text-uppercase"
                       style={{ fontSize: "10px", padding: "5px 10px" }}
                     >
                       {day.exercises.length} Exercises
                     </span>
-                  </div>
-
-                  {/* Compact Scrollable Exercise List */}
+                }
+                actions={
+                  <>
+                    <Button
+                      variant="outline-secondary"
+                      size="sm"
+                      className="mobile-full"
+                      onClick={() =>
+                        navigate(
+                          `/myPrograms/programEditor/${programId}/week/${week?.weekId}/day/${day.dayId}`,
+                        )
+                      }
+                    >
+                      Edit
+                    </Button>
+                    <DeleteButton
+                      className="mobile-full"
+                      onDelete={() => deleteDay(day.dayId)}
+                      message={`Delete Day ${day.dayNumber}?`}
+                    />
+                  </>
+                }
+              >
                   <div
-                    className="flex-grow-1 overflow-y-auto pe-1 mb-3"
+                    className="overflow-y-auto pe-1 mb-3"
                     style={{
                       maxHeight: "160px",
                       minHeight: "120px",
@@ -91,45 +109,13 @@ export default function WeekEditorPage() {
                       </p>
                     )}
                   </div>
-
-                  {/* Action Row */}
-                  <div className="d-flex flex-column flex-sm-row gap-2 mt-auto pt-3 border-secondary">
-                    <Button
-                      variant="outline-secondary"
-                      size="sm"
-                      className="mobile-full"
-                      onClick={() =>
-                        navigate(
-                          `/myPrograms/programEditor/${programId}/week/${week?.weekId}/day/${day.dayId}`,
-                        )
-                      }
-                    >
-                      Edit
-                    </Button>
-                    <DeleteButton
-                      className="mobile-full"
-                      onDelete={() => deleteDay(day.dayId)}
-                      message={`Delete Day ${day.dayNumber}?`}
-                    />
-                  </div>
-                </Card.Body>
-              </Card>
+              </ManagementCard>
             </Col>
           ))}
 
           {/* "Add Day" Dotted Card */}
           <Col lg={3} sm={6} xs={12}>
-            <Card
-              role="button"
-              onClick={addDay}
-              className="h-100 border-dashed bg-transparent clickable-card"
-              style={{ minHeight: "250px" }}
-            >
-              <Card.Body className="d-flex flex-column justify-content-center align-items-center text-muted">
-                <div className="fs-1 text-primary">+</div>
-                <div className="fw-bold text-uppercase small">Add day</div>
-              </Card.Body>
-            </Card>
+            <AddActionCard label="Add day" onAdd={addDay} minHeight={250} />
           </Col>
         </Row>
       </Container>

@@ -14,6 +14,8 @@ import { validateForm, clearFieldError } from "../../hooks/useValidation";
 import { useRef } from "react";
 
 import { useNavigate } from "react-router-dom";
+import AddActionCard from "../../components/program/AddActionCard";
+import ManagementCard from "../../components/program/ManagementCard";
 
 export default function ProgramEditorPage() {
   const { showToast } = useToastContext();
@@ -148,22 +150,13 @@ export default function ProgramEditorPage() {
         </Card>
         <Row className="g-4">
           {weeks.map((week) => (
-            /* Keep your original column sizes */
             <Col key={week.weekId} xl={3} lg={4} sm={6} xs={12}>
-              {/* h-100 makes the card fill the column height */}
-              <Card className="h-100 p-3 bg-dark border-secondary shadow-sm">
-                {/* d-flex flex-column allows us to use mt-auto on the buttons */}
-                <Card.Body className="d-flex flex-column">
-                  <div className="mb-3">
-                    <h5 className="text-light mb-1">Week {week.weekNumber}</h5>
-                    <p className="text-muted mb-0">{week.days.length} days</p>
-                  </div>
-
-                  {/* This empty div acts as a 'flex-grow' spacer to prevent collapse */}
-                  <div className="flex-grow-1"></div>
-
-                  {/* mt-auto pins this div to the very bottom */}
-                  <div className="d-flex flex-column flex-sm-row gap-2 mt-auto pt-3 border-secondary">
+              <ManagementCard
+                className="p-3"
+                title={`Week ${week.weekNumber}`}
+                subtitle={`${week.days.length} days`}
+                actions={
+                  <>
                     <Button
                       variant="outline-secondary"
                       size="sm"
@@ -182,25 +175,14 @@ export default function ProgramEditorPage() {
                       onDelete={() => deleteWeek(week.weekId)}
                       message={`Are you sure you want to delete Week ${week.weekNumber}?`}
                     />
-                  </div>
-                </Card.Body>
-              </Card>
+                  </>
+                }
+              />
             </Col>
           ))}
 
-          {/* Apply the same logic to the "Add Week" card so it matches the height */}
           <Col xl={3} lg={4} sm={6} xs={12}>
-            <Card
-              role="button"
-              onClick={addWeek}
-              className="h-100 border-dashed clickable-card bg-transparent"
-              style={{ minHeight: "160px" }}
-            >
-              <Card.Body className="d-flex flex-column justify-content-center align-items-center text-muted">
-                <div className="fs-1">+</div>
-                <div className="text-uppercase small fw-bold">Add week</div>
-              </Card.Body>
-            </Card>
+            <AddActionCard label="Add week" onAdd={addWeek} minHeight={160} />
           </Col>
         </Row>
       </Container>

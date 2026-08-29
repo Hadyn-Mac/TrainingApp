@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import * as workoutApi from '../../api/workout';
+import { workoutHandler } from '../../api/handlers';
 
 import type {
   CodesWorkoutDto,
@@ -39,21 +39,11 @@ export function useAdminWorkouts({
 
   const [editWorkoutText, setEditWorkoutText] = useState('');
 
-  useEffect(() => {
-    loadWorkoutTypes();
-  }, []);
-
-  useEffect(() => {
-    if (selectedTypeCode) {
-      loadWorkouts(selectedTypeCode);
-    }
-  }, [selectedTypeCode]);
-
-  async function loadWorkoutTypes() {
+  const loadWorkoutTypes = useCallback(async () => {
     try {
       setLoading(true);
 
-      const data = await workoutApi.getWorkoutTypes();
+      const data = await workoutHandler.getWorkoutTypes();
 
       setWorkoutTypes(data);
 
@@ -69,11 +59,11 @@ export function useAdminWorkouts({
     } finally {
       setLoading(false);
     }
-  }
+  }, [showToast]);
 
-  async function loadWorkouts(typeCode: number) {
+  const loadWorkouts = useCallback(async (typeCode: number) => {
     try {
-      const data = await workoutApi.getWorkoutsByType(typeCode);
+      const data = await workoutHandler.getWorkoutsByType({ typeCode });
 
       setWorkouts(data);
 
@@ -86,7 +76,37 @@ export function useAdminWorkouts({
         'danger'
       );
     }
-  }
+  }, [showToast]);
+
+  useEffect(() => {
+    async function initializeWorkoutTypes() {
+      try {
+        const data = await workoutHandler.getWorkoutTypes();
+        setWorkoutTypes(data);
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : 'Failed to load workout types', 'danger');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    void initializeWorkoutTypes();
+  }, [showToast]);
+
+  useEffect(() => {
+    if (!selectedTypeCode) return;
+
+    async function refreshWorkouts() {
+      try {
+        const data = await workoutHandler.getWorkoutsByType({ typeCode: selectedTypeCode! });
+        setWorkouts(data);
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : 'Failed to load workouts', 'danger');
+      }
+    }
+
+    void refreshWorkouts();
+  }, [selectedTypeCode, showToast]);
 
   // ── Workout Type CRUD ─────────────────────────────
 
@@ -96,7 +116,7 @@ export function useAdminWorkouts({
 
     try {
 
-      await workoutApi.createWorkoutType(newWorkoutTypeText);
+      await workoutHandler.createWorkoutType({ text: newWorkoutTypeText });
 
       setNewWorkoutTypeText('');
 
@@ -119,7 +139,7 @@ export function useAdminWorkouts({
 
     try {
 
-      await workoutApi.deleteWorkoutType(typeCode);
+      await workoutHandler.deleteWorkoutType({ code: typeCode });
 
       if (selectedTypeCode === typeCode) {
         setSelectedTypeCode(null);
@@ -147,10 +167,10 @@ export function useAdminWorkouts({
 
     try {
 
-      await workoutApi.updateWorkoutType(
-        typeCode,
-        editWorkoutTypeText
-      );
+      await workoutHandler.updateWorkoutType({
+        code: typeCode,
+        text: editWorkoutTypeText,
+      });
 
       setEditWorkoutTypeText('');
 
@@ -181,10 +201,10 @@ export function useAdminWorkouts({
 
     try {
 
-      await workoutApi.createWorkout(
-        selectedTypeCode,
-        newWorkoutText
-      );
+      await workoutHandler.createWorkout({
+        workoutTypeCode: selectedTypeCode,
+        text: newWorkoutText,
+      });
 
       setNewWorkoutText('');
 
@@ -209,7 +229,7 @@ export function useAdminWorkouts({
 
     try {
 
-      await workoutApi.deleteWorkout(workoutCode);
+      await workoutHandler.deleteWorkout({ code: workoutCode });
 
       await loadWorkouts(selectedTypeCode);
 
@@ -234,10 +254,10 @@ export function useAdminWorkouts({
 
     try {
 
-      await workoutApi.updateWorkout(
-        workoutCode,
-        editWorkoutText
-      );
+      await workoutHandler.updateWorkout({
+        code: workoutCode,
+        text: editWorkoutText,
+      });
 
       setEditWorkoutText('');
 

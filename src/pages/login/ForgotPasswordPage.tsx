@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import type { FormEvent } from "react";
 import { Form, Button, Card, Spinner } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { requestPasswordReset } from "../../api/auth";
+import { authHandler } from "../../api/handlers";
 import { validateForm, clearFieldError } from "../../hooks/useValidation";
 
 export default function ForgotPasswordPage() {
@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setStatus(null);
     try {
-      await requestPasswordReset(email);
+      await authHandler.requestPasswordReset({ email });
       setStatus("Check your email for a reset link.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Outlet, useNavigate, NavLink } from "react-router-dom";
 import { Navbar, Button, Nav, Collapse } from "react-bootstrap";
-import { logoutUser } from "../api/auth";
+import { authHandler } from "../api/handlers";
 import { useAuth } from "../hooks/useAuth";
 import AppToast from "../components/common/AppToast";
 import { useToast } from "../hooks/useToast";
@@ -14,7 +14,7 @@ export default function MainLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function handleLogout() {
-    await logoutUser();
+    await authHandler.logout();
     navigate("/login");
   }
 
@@ -60,7 +60,7 @@ export default function MainLayout() {
                 className="nav-link"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                MyPrograms
+                My Programs
               </NavLink>
             </Nav>
 

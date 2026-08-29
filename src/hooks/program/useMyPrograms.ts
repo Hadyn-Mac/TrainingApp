@@ -1,8 +1,8 @@
 // hooks/program/useMyPrograms.ts
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import * as programApi from '../../api/program';
+import { programHandler } from '../../api/handlers';
 
 import type {
   WorkoutProgramDto,
@@ -29,18 +29,14 @@ export function useMyPrograms({
   const [loading, setLoading] =
     useState(true);
 
-  useEffect(() => {
-    loadPrograms();
-  }, []);
-
-  async function loadPrograms() {
+  const loadPrograms = useCallback(async () => {
 
     try {
 
       setLoading(true);
 
       const data =
-        await programApi.getPrograms();
+        await programHandler.getPrograms();
 
       setPrograms(data);
 
@@ -59,7 +55,23 @@ export function useMyPrograms({
 
       setLoading(false);
     }
-  }
+  }, [showToast]);
+
+  useEffect(() => {
+    async function initializePrograms() {
+      try {
+        const data = await programHandler.getPrograms();
+        setPrograms(data);
+      } catch (error) {
+        console.error(error);
+        showToast(error instanceof Error ? error.message : 'Failed to load programs', 'danger');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    void initializePrograms();
+  }, [showToast]);
 
   async function deleteProgram(
     programId: number
@@ -67,9 +79,7 @@ export function useMyPrograms({
 
     try {
 
-      await programApi.deleteProgram(
-        programId
-      );
+      await programHandler.deleteProgram({ programId });
 
       setPrograms(prev =>
         prev.filter(

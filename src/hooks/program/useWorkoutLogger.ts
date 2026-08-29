@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import type {
     WorkoutProgramDetailDto,
     ProgramDayExerciseActualDto
 } from '../../models/program';
 
-import * as programApi from '../../api/program';
+import { programHandler } from '../../api/handlers';
 
 interface UseWorkoutLoggerProps {
     showToast: (
@@ -23,95 +23,88 @@ export function useWorkoutLogger({ showToast }: UseWorkoutLoggerProps) {
     // Track selections by their primary structural IDs
     const [selectedWeek, setSelectedWeek] = useState<number | null>(null);
     const [selectedDay, setSelectedDay] = useState<number | null>(null);
-    const initializedRef = useRef(false);
-
-    // 1. Load Blueprint Layout on Mount
     useEffect(() => {
-        if (initializedRef.current) return;
-        initializedRef.current = true;
+        if (!programId) return;
+        let active = true;
 
-        if (programId) {
-            initData(Number(programId));
-        }
-    }, [programId]);
+        async function loadProgram() {
+            try {
+                const blueprint = await programHandler.getProgramBlueprint({
+                    programId: Number(programId),
+                });
+                if (!active) return;
 
-    async function initData(id: number) {
-        try {
-            setLoading(true);
-            const blueprint = await programApi.getProgramBlueprintTree(id);
-            setProgram(blueprint);
-
-            // Auto-select first week and first day initially
-            if (blueprint.weeks && blueprint.weeks.length > 0) {
+                setProgram(blueprint);
                 const firstWeek = blueprint.weeks[0];
-                setSelectedWeek(firstWeek.weekId);
-
-                if (firstWeek.days && firstWeek.days.length > 0) {
-                    setSelectedDay(firstWeek.days[0].dayId);
+                setSelectedWeek(firstWeek?.weekId ?? null);
+                setSelectedDay(firstWeek?.days[0]?.dayId ?? null);
+            } catch (error) {
+                console.error(error);
+                showToast('Failed to load program layout.', 'danger');
+            } finally {
+                if (active) {
+                    setLoading(false);
                 }
             }
-        } catch (error) {
-            console.error(error);
-            showToast('Failed to load program layout.', 'danger');
-        } finally {
-            setLoading(false);
+        }
+
+        void loadProgram();
+        return () => {
+            active = false;
+        };
+    }, [programId, showToast]);
+
+    function selectWeek(weekId: number) {
+        setSelectedWeek(weekId);
+        const selectedWeekData = program?.weeks.find((week) => week.weekId === weekId);
+        const selectedDayIsValid = selectedWeekData?.days.some((day) => day.dayId === selectedDay);
+        if (!selectedDayIsValid) {
+            setSelectedDay(selectedWeekData?.days[0]?.dayId ?? null);
         }
     }
-
-    // 2. Automatically switch to Day 1 when user switches the Week badge
-    useEffect(() => {
-        if (!selectedWeek || !program) return;
-
-        const currentWeekData = program.weeks.find(w => w.weekId === selectedWeek);
-        if (currentWeekData && currentWeekData.days && currentWeekData.days.length > 0) {
-            const dayStillValid = currentWeekData.days.some(d => d.dayId === selectedDay);
-            if (!dayStillValid) {
-                setSelectedDay(currentWeekData.days[0].dayId);
-            }
-        }
-    }, [selectedWeek, program]);
 
     // 3. Re-fetch user performance logging metrics when selectedDay updates
     useEffect(() => {
         if (!selectedDay) return;
+        const dayId = selectedDay;
 
         async function fetchDayLogs() {
             try {
-                const dayActuals = await programApi.getActualsForDay(selectedDay!);
+                const dayActuals = await programHandler.getActualsForDay({ dayId });
                 setActuals(dayActuals);
             } catch (error) {
                 console.error(error);
                 showToast('Failed to load tracking records.', 'danger');
             }
         }
-        fetchDayLogs();
-    }, [selectedDay]);
+        void fetchDayLogs();
+    }, [selectedDay, showToast]);
 
     // 4. Safe State Mutations (Inline Shorthand Syntax)
     async function addSet(exerciseId: number) {
         if (!program || !selectedWeek || !selectedDay) return;
         try {
-            const newActual = await programApi.createActualSet(exerciseId);
+            const newActual = await programHandler.createActualSet({ exerciseId });
             setActuals(prev => [...prev, newActual]);
-        } catch (err) {
+        } catch {
             showToast('Failed to add set.', 'danger');
         }
     }
 
     async function updateSet(updatedActual: ProgramDayExerciseActualDto) {
         try {
-            await programApi.updateActualSet(updatedActual);
+            await programHandler.updateActualSet({ actual: updatedActual });
             setActuals(prev => prev.map(act => act.actualId === updatedActual.actualId ? updatedActual : act));
-        } catch (err) {
+        } catch {
             showToast('Failed to save changes.', 'danger');
         }
     }
 
     async function deleteSet(actualId: number) {
         try {
-            await programApi.deleteActualSet(actualId);
+            await programHandler.deleteActualSet({ actualId });
             setActuals(prev => prev.filter(act => act.actualId !== actualId));
-        } catch (err) {
+        } catch {
             showToast('Failed to delete set.', 'danger');
         }
     }
@@ -131,7 +124,7 @@ export function useWorkoutLogger({ showToast }: UseWorkoutLoggerProps) {
         actuals,
         loading,
         selectedWeek,
-        setSelectedWeek,
+        setSelectedWeek: selectWeek,
         selectedDay,
         setSelectedDay,
         addSet,
