@@ -16,6 +16,8 @@ import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import AddActionCard from "../../../components/common/AddActionCard";
 import ManagementCard from "../shared/ManagementCard";
+import AppBreadcrumbs from "../../../components/common/AppBreadcrumbs";
+import PageToolbar from "../../../components/common/PageToolbar";
 
 export default function ProgramEditorPage() {
   const { showToast } = useToastContext();
@@ -55,26 +57,17 @@ export default function ProgramEditorPage() {
   return (
     <div className="app-page">
       <Container className="app-container">
-        <div className="page-toolbar">
-          <Button
-            variant="outline-secondary"
-            className="mobile-full"
-            onClick={() => navigate("/myPrograms")}
-          >
-            Back
-          </Button>
-          <div className="text-center">
-            <h2 className="text-light mb-1">{program?.programName}</h2>
-
-            <p className="text-muted mb-0 small fw-bold text-uppercase">
-              Manage program weeks
-            </p>
-          </div>
-
-          <Button variant="primary" className="mobile-full" onClick={addWeek}>
-            + Add Week
-          </Button>
-        </div>
+        <AppBreadcrumbs items={[
+          { label: "My Programs", to: "/myprograms" },
+          { label: program?.programName || "Program" },
+        ]} />
+        <PageToolbar
+          title={program?.programName}
+          subtitle="Manage program weeks"
+          onBack={() => navigate('/myprograms')}
+          actionLabel="+ Add Week"
+          onAction={addWeek}
+        />
         <Card className="mb-4 p-3">
           <Card.Header>
             <h5 className="text-light mb-0">Program Details</h5>
@@ -163,7 +156,7 @@ export default function ProgramEditorPage() {
                       className="mobile-full"
                       onClick={() =>
                         navigate(
-                          `/myPrograms/programEditor/${program?.programId}/week/${week.weekId}`,
+                          `/myprograms/programEditor/${program?.programId}/week/${week.weekId}`,
                         )
                       }
                     >

@@ -1,12 +1,15 @@
 import { Card, Col, Form, Row } from 'react-bootstrap';
 import type { CodesWorkoutDto, CodesWorkoutTypeDto, ProgramDayExerciseDto } from '../../../models';
 import DeleteButton from '../../../components/common/DeleteButton';
+import SaveStateIndicator, { type SaveState } from '../../../components/common/SaveStateIndicator';
+import { toNullableNumber } from '../../../utils/formValues';
 
 interface ExerciseEditorRowProps {
   exercise: ProgramDayExerciseDto;
   workoutTypes: CodesWorkoutTypeDto[];
   availableWorkouts: CodesWorkoutDto[];
-  onTypeChange: (exerciseId: number, typeCode: number) => void;
+  saveState?: SaveState;
+  onTypeChange: (exerciseId: number, typeCode: number | null) => void;
   onUpdate: (exercise: ProgramDayExerciseDto) => void;
   onDelete: (exerciseId: number) => void;
 }
@@ -15,6 +18,7 @@ export default function ExerciseEditorRow({
   exercise,
   workoutTypes,
   availableWorkouts,
+  saveState,
   onTypeChange,
   onUpdate,
   onDelete,
@@ -22,7 +26,7 @@ export default function ExerciseEditorRow({
   const updateNumber = (
     field: 'setAmount' | 'repAmount' | 'weight' | 'weightPercent' | 'rpe',
     value: string,
-  ) => onUpdate({ ...exercise, [field]: Number(value) });
+  ) => onUpdate({ ...exercise, [field]: toNullableNumber(value) });
 
   return (
     <Card className="p-3 border-0 shadow-sm bg-dark-card">
@@ -32,7 +36,10 @@ export default function ExerciseEditorRow({
             <Form.Label className="small text-muted fw-bold text-uppercase">Type</Form.Label>
             <Form.Select
               value={exercise.workoutTypeCode ?? ''}
-              onChange={(event) => onTypeChange(exercise.exerciseId, Number(event.target.value))}
+              onChange={(event) => onTypeChange(
+                exercise.exerciseId,
+                event.target.value ? Number(event.target.value) : null,
+              )}
             >
               <option value="">Category</option>
               {workoutTypes.map((type) => (
@@ -52,7 +59,7 @@ export default function ExerciseEditorRow({
               value={exercise.workoutCode ?? ''}
               onChange={(event) => onUpdate({
                 ...exercise,
-                workoutCode: Number(event.target.value),
+                workoutCode: event.target.value ? Number(event.target.value) : null,
               })}
             >
               <option value="">Select Exercise</option>
@@ -70,7 +77,7 @@ export default function ExerciseEditorRow({
             {([
               ['setAmount', 'Sets', undefined],
               ['repAmount', 'Reps', undefined],
-              ['weight', 'Lbs/Kg', '5'],
+              ['weight', 'Weight', '0.5'],
               ['weightPercent', '%', '10'],
               ['rpe', 'RPE', '0.5'],
             ] as const).map(([field, label, step]) => (
@@ -80,6 +87,8 @@ export default function ExerciseEditorRow({
                 </Form.Label>
                 <Form.Control
                   type="number"
+                  min="0"
+                  max={field === 'rpe' ? 10 : field === 'weightPercent' ? 100 : undefined}
                   step={step}
                   className="text-center"
                   defaultValue={exercise[field] ?? ''}
@@ -102,6 +111,7 @@ export default function ExerciseEditorRow({
         </Col>
 
         <Col xl={1} lg={2} sm={3} xs={12} className="text-end">
+          <div className="mb-2"><SaveStateIndicator state={saveState} /></div>
           <DeleteButton
             className="mobile-full"
             onDelete={() => onDelete(exercise.exerciseId)}

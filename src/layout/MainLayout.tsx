@@ -81,7 +81,7 @@ export default function MainLayout() {
               </NavLink>
             )}
             <NavLink to="/myprograms" className="nav-link">
-              MyPrograms
+              My Programs
             </NavLink>
           </Nav>
 

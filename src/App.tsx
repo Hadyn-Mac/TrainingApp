@@ -82,12 +82,12 @@ export default function App() {
           />
 
           <Route
-            path="/myPrograms/programEditor/:programId/week/:weekId"
+            path="/myprograms/programEditor/:programId/week/:weekId"
             element={<WeekEditorPage />}
           />
 
           <Route
-            path="/myPrograms/programEditor/:programId/week/:weekId/day/:dayId"
+            path="/myprograms/programEditor/:programId/week/:weekId/day/:dayId"
             element={<DayEditorPage />}
           />
 

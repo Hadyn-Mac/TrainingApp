@@ -6,11 +6,13 @@ import { useWeekEditor } from "./useWeekEditor";
 import { useNavigate } from "react-router-dom";
 import AddActionCard from "../../../components/common/AddActionCard";
 import ManagementCard from "../shared/ManagementCard";
+import AppBreadcrumbs from "../../../components/common/AppBreadcrumbs";
+import PageToolbar from "../../../components/common/PageToolbar";
 
 export default function WeekEditorPage() {
   const { showToast } = useToastContext();
   const navigate = useNavigate();
-  const { programId, week, days, loading, addDay, deleteDay } = useWeekEditor({
+  const { programId, programName, week, days, loading, addDay, deleteDay } = useWeekEditor({
     showToast,
   });
 
@@ -21,25 +23,18 @@ export default function WeekEditorPage() {
   return (
     <div className="app-page">
       <Container className="app-container">
-        {/* Header Section */}
-        <div className="page-toolbar">
-          <Button
-            variant="outline-secondary"
-            className="mobile-full"
-            onClick={() => navigate(`/myPrograms/programEditor/${programId}`)}
-          >
-            Back
-          </Button>
-          <div className="text-center">
-            <h2 className="text-light mb-1">Week {week?.weekNumber}</h2>
-            <p className="text-muted mb-0 small fw-bold text-uppercase">
-              Manage training days
-            </p>
-          </div>
-          <Button variant="primary" className="mobile-full" onClick={addDay}>
-            + Add Day
-          </Button>
-        </div>
+        <AppBreadcrumbs items={[
+          { label: "My Programs", to: "/myprograms" },
+          { label: programName || "Program", to: `/myprograms/programEditor/${programId}` },
+          { label: `Week ${week?.weekNumber ?? ""}`.trim() },
+        ]} />
+        <PageToolbar
+          title={`Week ${week?.weekNumber ?? ''}`.trim()}
+          subtitle="Manage training days"
+          onBack={() => navigate(`/myprograms/programEditor/${programId}`)}
+          actionLabel="+ Add Day"
+          onAction={addDay}
+        />
 
         {/* 3-Column Grid (lg={4}) */}
         <Row className="g-3">
@@ -63,7 +58,7 @@ export default function WeekEditorPage() {
                       className="mobile-full"
                       onClick={() =>
                         navigate(
-                          `/myPrograms/programEditor/${programId}/week/${week?.weekId}/day/${day.dayId}`,
+                          `/myprograms/programEditor/${programId}/week/${week?.weekId}/day/${day.dayId}`,
                         )
                       }
                     >

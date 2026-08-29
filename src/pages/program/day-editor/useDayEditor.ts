@@ -7,6 +7,7 @@ import type {
   ProgramDayDto,
   ProgramDayExerciseDto,
 } from '../../../models';
+import type { SaveState } from '../../../components/common/SaveStateIndicator';
 
 interface UseDayEditorProps {
   showToast: (
@@ -16,12 +17,15 @@ interface UseDayEditorProps {
 }
 
 export function useDayEditor({ showToast }: UseDayEditorProps) {
-  const { weekId, dayId } = useParams();
+  const { programId, weekId, dayId } = useParams();
+  const [programName, setProgramName] = useState('');
+  const [weekNumber, setWeekNumber] = useState<number | null>(null);
   const [day, setDay] = useState<ProgramDayDto | null>(null);
   const [exercises, setExercises] = useState<ProgramDayExerciseDto[]>([]);
   const [workoutTypes, setWorkoutTypes] = useState<CodesWorkoutTypeDto[]>([]);
   const [availableWorkouts, setAvailableWorkouts] = useState<Record<number, CodesWorkoutDto[]>>({});
   const [loading, setLoading] = useState(true);
+  const [saveStates, setSaveStates] = useState<Record<number, SaveState>>({});
   const initializedRef = useRef(false);
   const loadedTypeCodesRef = useRef(new Set<number>());
 
@@ -39,12 +43,18 @@ export function useDayEditor({ showToast }: UseDayEditorProps) {
 
   const initialize = useCallback(async (id: number) => {
     try {
-      const [days, existingExercises, types] = await Promise.all([
+      const [program, weeks, days, existingExercises, types] = await Promise.all([
+        programHandler.getProgram({ programId: Number(programId) }),
+        programHandler.getWeeks({ programId: Number(programId) }),
         programHandler.getDays({ weekId: Number(weekId) }),
         programHandler.getExercises({ dayId: id }),
         workoutHandler.getWorkoutTypes(),
       ]);
 
+      setProgramName(program.programName);
+      setWeekNumber(
+        weeks.find((candidate) => candidate.weekId === Number(weekId))?.weekNumber ?? null,
+      );
       setDay(days.find((candidate) => candidate.dayId === id) ?? null);
       setExercises(existingExercises);
       setWorkoutTypes(types);
@@ -61,7 +71,7 @@ export function useDayEditor({ showToast }: UseDayEditorProps) {
     } finally {
       setLoading(false);
     }
-  }, [fetchWorkoutsForType, showToast, weekId]);
+  }, [fetchWorkoutsForType, programId, showToast, weekId]);
 
   useEffect(() => {
     if (initializedRef.current || !dayId) return;
@@ -80,22 +90,33 @@ export function useDayEditor({ showToast }: UseDayEditorProps) {
     }
   }
 
-  async function handleTypeChange(exerciseId: number, typeCode: number) {
-    await fetchWorkoutsForType(typeCode);
-    setExercises((current) => current.map((exercise) =>
-      exercise.exerciseId === exerciseId
-        ? { ...exercise, workoutTypeCode: typeCode, workoutCode: null }
-        : exercise,
-    ));
+  async function handleTypeChange(exerciseId: number, typeCode: number | null) {
+    if (typeCode !== null) await fetchWorkoutsForType(typeCode);
+    const exercise = exercises.find((item) => item.exerciseId === exerciseId);
+    if (!exercise) return;
+    await updateExercise({
+      ...exercise,
+      workoutTypeCode: typeCode,
+      workoutCode: null,
+    });
   }
 
   async function updateExercise(exercise: ProgramDayExerciseDto) {
+    const previousExercise = exercises.find((item) => item.exerciseId === exercise.exerciseId);
+    setExercises((current) => current.map((item) =>
+      item.exerciseId === exercise.exerciseId ? exercise : item,
+    ));
+    setSaveStates((current) => ({ ...current, [exercise.exerciseId]: 'saving' }));
     try {
       await programHandler.updateExercise({ exercise });
-      setExercises((current) => current.map((item) =>
-        item.exerciseId === exercise.exerciseId ? exercise : item,
-      ));
+      setSaveStates((current) => ({ ...current, [exercise.exerciseId]: 'saved' }));
     } catch {
+      if (previousExercise) {
+        setExercises((current) => current.map((item) =>
+          item.exerciseId === previousExercise.exerciseId ? previousExercise : item,
+        ));
+      }
+      setSaveStates((current) => ({ ...current, [exercise.exerciseId]: 'error' }));
       showToast('Failed to save changes.', 'danger');
     }
   }
@@ -111,10 +132,13 @@ export function useDayEditor({ showToast }: UseDayEditorProps) {
   }
 
   return {
+    programName,
+    weekNumber,
     day,
     exercises,
     workoutTypes,
     availableWorkouts,
+    saveStates,
     loading,
     addExercise,
     updateExercise,

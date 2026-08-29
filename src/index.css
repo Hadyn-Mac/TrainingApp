@@ -42,6 +42,10 @@ body {
   margin-bottom: 1.5rem;
 }
 
+.page-toolbar-spacer {
+  width: 82px;
+}
+
 .auth-shell {
   background-color: var(--app-bg);
   min-height: 100vh;
@@ -117,13 +121,15 @@ body {
   border-color: var(--app-border) !important;
 }
 
-.form-control {
+.form-control,
+.form-select {
   background-color: var(--app-surface-raised) !important;
   color: var(--app-text-primary) !important;
   border-color: var(--app-border-input) !important;
 }
 
-.form-control:focus {
+.form-control:focus,
+.form-select:focus {
   background-color: var(--app-surface-raised) !important;
   color: var(--app-text-primary) !important;
   border-color: var(--app-accent) !important;
@@ -292,6 +298,154 @@ body {
   background-color: rgba(106, 191, 0, 0.05) !important;
 }
 
+.app-breadcrumbs .breadcrumb {
+  margin-bottom: 0;
+}
+
+.app-breadcrumbs .breadcrumb-item,
+.app-breadcrumbs .breadcrumb-item a {
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.app-breadcrumbs .breadcrumb-item a:hover,
+.app-breadcrumbs .breadcrumb-item.active {
+  color: var(--app-text-primary);
+}
+
+.app-breadcrumbs .breadcrumb-item + .breadcrumb-item::before {
+  color: var(--app-border-input);
+}
+
+.save-state {
+  display: inline-block;
+  font-size: 0.7rem;
+  min-height: 1rem;
+  white-space: nowrap;
+}
+
+.save-state-saving { color: var(--app-text-muted); }
+.save-state-saved { color: var(--app-accent); }
+.save-state-error { color: var(--app-error); }
+
+.skeleton-card {
+  min-height: 190px;
+}
+
+.dashboard-container {
+  max-width: 1140px;
+}
+
+.dashboard-hero {
+  padding: 1.5rem 0 0.5rem;
+}
+
+.dashboard-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.dashboard-stat .card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+}
+
+.dashboard-stat-value {
+  color: var(--app-text-primary);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dashboard-stat-label {
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.dashboard-primary-card {
+  background:
+    linear-gradient(135deg, rgba(106, 191, 0, 0.13), transparent 55%),
+    var(--app-surface) !important;
+}
+
+.program-filters {
+  background-color: rgba(36, 36, 36, 0.75) !important;
+}
+
+.empty-state {
+  border-style: dashed !important;
+}
+
+.sticky-workout-navigation {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 10;
+}
+
+.session-progress-card,
+.prescription-panel {
+  background-color: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--app-border);
+}
+
+.prescription-panel {
+  border-radius: 0.5rem;
+  padding: 0.9rem;
+}
+
+.prescription-label {
+  color: var(--app-text-muted);
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+}
+
+.prescription-metrics {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.prescription-metrics div {
+  display: flex;
+  flex-direction: column;
+}
+
+.prescription-metrics strong {
+  color: var(--app-text-primary);
+  font-size: 1.05rem;
+}
+
+.prescription-metrics span {
+  color: var(--app-text-muted);
+  font-size: 0.7rem;
+}
+
+.exercise-progress {
+  background-color: #151515;
+  height: 0.35rem;
+}
+
+.workout-exercise-card {
+  border-color: var(--app-border) !important;
+  transition: border-color 0.2s ease;
+}
+
+.workout-exercise-card.exercise-complete {
+  border-color: rgba(106, 191, 0, 0.55) !important;
+}
+
+.workout-set-row {
+  border-bottom: 1px solid var(--app-border);
+}
+
 /* 1. Darken Disabled Fields */
 .form-control:disabled, 
 .form-select:disabled {
@@ -345,6 +499,10 @@ input[type=number] {
     width: 100%;
   }
 
+  .page-toolbar-spacer {
+    display: none;
+  }
+
   .navbar {
     align-items: stretch;
     gap: 0.75rem;
@@ -394,5 +552,13 @@ input[type=number] {
 
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sticky-workout-navigation {
+    position: static;
+  }
+
+  .prescription-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

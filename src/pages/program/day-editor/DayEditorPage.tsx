@@ -1,17 +1,19 @@
-import { Button, Card, Container } from 'react-bootstrap';
+import { Card, Container } from 'react-bootstrap';
 import { useNavigate, useParams } from 'react-router-dom';
 import AddActionCard from '../../../components/common/AddActionCard';
 import ExerciseEditorRow from './ExerciseEditorRow';
 import PageLoader from '../../../components/common/PageLoader';
 import { useToastContext } from '../../../context/ToastContext';
 import { useDayEditor } from './useDayEditor';
+import AppBreadcrumbs from '../../../components/common/AppBreadcrumbs';
+import PageToolbar from '../../../components/common/PageToolbar';
 
 export default function DayEditorPage() {
   const { showToast } = useToastContext();
   const navigate = useNavigate();
   const { programId, weekId } = useParams();
   const {
-    day, exercises, workoutTypes, availableWorkouts, loading,
+    programName, weekNumber, day, exercises, workoutTypes, availableWorkouts, saveStates, loading,
     addExercise, updateExercise, deleteExercise, handleTypeChange,
   } = useDayEditor({ showToast });
 
@@ -20,24 +22,22 @@ export default function DayEditorPage() {
   return (
     <div className="app-page">
       <Container className="app-container">
-        <div className="page-toolbar">
-          <Button
-            variant="outline-secondary"
-            className="mobile-full"
-            onClick={() => navigate(`/myPrograms/programEditor/${programId}/week/${weekId}`)}
-          >
-            Back
-          </Button>
-          <div className="text-center">
-            <h2 className="text-light mb-1">Day {day?.dayNumber}</h2>
-            <p className="text-muted mb-0 small fw-bold text-uppercase">
-              Configure Training Session
-            </p>
-          </div>
-          <Button variant="primary" className="mobile-full" onClick={addExercise}>
-            + Add Exercise
-          </Button>
-        </div>
+        <AppBreadcrumbs items={[
+          { label: 'My Programs', to: '/myprograms' },
+          { label: programName || 'Program', to: `/myprograms/programEditor/${programId}` },
+          {
+            label: `Week ${weekNumber ?? ''}`.trim(),
+            to: `/myprograms/programEditor/${programId}/week/${weekId}`,
+          },
+          { label: `Day ${day?.dayNumber ?? ''}`.trim() },
+        ]} />
+        <PageToolbar
+          title={`Day ${day?.dayNumber ?? ''}`.trim()}
+          subtitle="Configure training session"
+          onBack={() => navigate(`/myprograms/programEditor/${programId}/week/${weekId}`)}
+          actionLabel="+ Add Exercise"
+          onAction={addExercise}
+        />
 
         <div className="d-flex flex-column gap-3">
           {exercises.length > 0 ? (
@@ -48,6 +48,7 @@ export default function DayEditorPage() {
                   exercise={exercise}
                   workoutTypes={workoutTypes}
                   availableWorkouts={availableWorkouts[exercise.workoutTypeCode ?? 0] ?? []}
+                  saveState={saveStates[exercise.exerciseId]}
                   onTypeChange={handleTypeChange}
                   onUpdate={updateExercise}
                   onDelete={deleteExercise}
